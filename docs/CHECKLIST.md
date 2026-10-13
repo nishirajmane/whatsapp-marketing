@@ -8,24 +8,24 @@ Legend: [x] done · [ ] todo · [~] in progress · [!] blocked (see note)
 - [x] Root scaffold (npm workspaces, .gitignore, .env local secrets)
 
 ## 1. Supabase (Chrome "Browser 1" = nishiraj profile, org StreakBattle)
-- [ ] Pause project BondDay (user approved) to free a free-tier slot
-- [ ] Create project `kynzora-whatsapp` (region ap-south-1 Mumbai)
-- [ ] Run `0001_init.sql` in SQL editor
-- [ ] Auth: Site URL `https://whatsapp.kynzora.co`, redirect URLs (+ localhost:5173)
-- [ ] Copy URL + anon key → `apps/web/.env.production`; service role key → local `apps/api/.env` (never committed)
+- [x] Pause project BondDay (user approved) to free a free-tier slot
+- [x] Create project `kynzora-whatsapp` — ref `rqshjlshjdiexhtqlwne`, region ap-southeast-2 (Sydney), URL https://rqshjlshjdiexhtqlwne.supabase.co
+- [x] Run `0001_init.sql` in SQL editor (verified realtime: campaigns, conversations, messages)
+- [x] Auth: Site URL `https://whatsapp.kynzora.co`, redirect URLs (+ localhost:5173)
+- [~] Publishable key `sb_publishable_Yc-xR8m5wwNdZk_0oVSEWQ_GxlzyCzA` → `apps/web/.env.production` (after web agent finishes). Secret key: auto-mode blocked Claude from reading it → USER pastes `SUPABASE_SERVICE_ROLE_KEY` (Settings → API Keys → secret `sb_secret_…`) into Render env
 - [ ] After API is live: run `0002_cron.sql` (pg_cron + pg_net tick every 5 min, webhook log cleanup)
 
 ## 2. Code
-- [ ] API (`apps/api`) — subagent: Hono, auth, WhatsApp client, webhooks, worker, campaigns, templates, media
-- [ ] Web foundation (`apps/web`) — subagent: Vite/TS/Tailwind/shadcn + animate-ui + lucide-animated, design system, shell, auth, routing
+- [~] API (`apps/api`) — subagent (running): Hono, auth, WhatsApp client, webhooks, worker, campaigns, templates, media
+- [~] Web foundation (`apps/web`) — subagent (running): Vite/TS/Tailwind/shadcn + animate-ui + lucide-animated, design system, shell, auth, routing
 - [ ] Web pages A — Inbox, Contacts, Automations
 - [ ] Web pages B — Dashboard, Templates, Campaigns, Settings
 - [ ] Typecheck + build both apps, local smoke test
 - [ ] Review pass (security, RLS usage, mobile)
 
 ## 3. GitHub
-- [ ] Create private repo `nishirajmane/whatsapp-marketing`
-- [ ] Push `main`
+- [x] Create private repo `nishirajmane/whatsapp-marketing` (GitHub logged in on Browser 1)
+- [x] Push `main` (git credential works from this PC)
 
 ## 4. Render (Chrome "Browser 2" = Kynzora profile, workspace "Kynzora's workspace")
 - [ ] New Web Service from repo, root `apps/api`, Node, free plan, region Singapore
