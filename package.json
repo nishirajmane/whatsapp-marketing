@@ -1,0 +1,14 @@
+{
+  "name": "kynzora-reach",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["apps/*"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev:web": "npm run dev -w apps/web",
+    "dev:api": "npm run dev -w apps/api",
+    "build:web": "npm run build -w apps/web",
+    "build:api": "npm run build -w apps/api",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}
