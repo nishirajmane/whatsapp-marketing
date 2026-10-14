@@ -258,6 +258,23 @@ export function useTagOptions() {
   })
 }
 
+export type BatchPreview = { eligible: number; daily_cap: number; days: number | null }
+
+/** Eligible contacts left to message, and how many days today's daily cap needs to reach them all. */
+export function useBatchPreview(audience: Audience, enabled = true) {
+  const ws = useWorkspaceId()
+  return useQuery({
+    queryKey: ['audience-batch', ws, audience] as const,
+    enabled,
+    placeholderData: keepPreviousData,
+    queryFn: async (): Promise<BatchPreview> => {
+      const { data, error } = await supabase.rpc('audience_batch_preview', { p_workspace: ws, p_audience: audience })
+      if (error) throw error
+      return data as unknown as BatchPreview
+    },
+  })
+}
+
 export function useAudienceCount(audience: Audience, enabled = true) {
   const ws = useWorkspaceId()
   return useQuery({

@@ -76,7 +76,7 @@ export interface CampaignRow {
   template_id: string | null;
   template_snapshot: TemplateSnapshot | null;
   status: CampaignStatus;
-  audience: { type: 'all' | 'tags'; tag_ids: string[]; include_pending: boolean };
+  audience: { type: 'all' | 'tags'; tag_ids: string[]; include_pending: boolean; exclude_messaged?: boolean };
   variables: VariableMapping;
   scheduled_at: string | null;
   started_at: string | null;

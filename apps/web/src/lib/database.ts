@@ -133,6 +133,7 @@ export type Database = {
       is_workspace_admin: { Args: { ws: string }; Returns: boolean }
       dashboard_stats: { Args: { p_workspace: string; p_days?: number }; Returns: DashboardStats }
       campaign_audience_count: { Args: { p_workspace: string; p_audience: Json }; Returns: number }
+      audience_batch_preview: { Args: { p_workspace: string; p_audience: Json }; Returns: Json }
     }
     Enums: { [_ in never]: never }
     CompositeTypes: { [_ in never]: never }

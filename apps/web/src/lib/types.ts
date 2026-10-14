@@ -48,6 +48,8 @@ export type Audience = {
   type: 'all' | 'tags'
   tag_ids: UUID[]
   include_pending: boolean
+  /** skip contacts who already got a campaign message (default true) */
+  exclude_messaged: boolean
 }
 
 export type VariableSource = 'field' | 'attribute' | 'static'

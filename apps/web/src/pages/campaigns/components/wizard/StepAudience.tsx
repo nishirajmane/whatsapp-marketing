@@ -10,6 +10,8 @@ import { tagColor } from '@/lib/constants'
 import type { Audience, Tag } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
+import { useBatchPreview } from '../../useCampaigns'
+
 export function StepAudience({
   audience,
   onChange,
@@ -34,6 +36,7 @@ export function StepAudience({
     onChange({ ...audience, tag_ids: has ? audience.tag_ids.filter((t) => t !== id) : [...audience.tag_ids, id] })
   }
   const noTagSelected = audience.type === 'tags' && audience.tag_ids.length === 0
+  const batch = useBatchPreview(audience)
 
   const OPTIONS = [
     { value: 'all', title: 'All contacts', description: 'Everyone who opted in to WhatsApp messages.', icon: Users },
@@ -146,6 +149,34 @@ export function StepAudience({
                 quality rating and messaging limits.
               </AlertDescription>
             </Alert>
+          ) : null}
+        </div>
+
+        <div className="rounded-lg border p-3.5">
+          <label className="flex cursor-pointer items-start gap-3">
+            <Switch
+              checked={audience.exclude_messaged}
+              onCheckedChange={(v: boolean) => onChange({ ...audience, exclude_messaged: v })}
+              className="mt-0.5"
+              aria-label="Skip contacts already messaged"
+            />
+            <span className="text-sm">
+              <span className="font-medium">Skip contacts already messaged</span>
+              <span className="block text-xs text-muted-foreground">
+                Recommended. Anyone who already got a campaign message is left out, so each contact is only messaged once.
+              </span>
+            </span>
+          </label>
+          {batch.data ? (
+            <p className="mt-3 rounded-md bg-muted px-3 py-2 text-sm" aria-live="polite">
+              <span className="font-medium">{batch.data.eligible.toLocaleString()}</span> eligible now
+              {batch.data.days ? (
+                <>
+                  {' '}· at {batch.data.daily_cap}/day that takes about <span className="font-medium">{batch.data.days}</span>{' '}
+                  {batch.data.days === 1 ? 'day' : 'days'}
+                </>
+              ) : null}
+            </p>
           ) : null}
         </div>
       </section>

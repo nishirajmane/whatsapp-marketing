@@ -35,13 +35,14 @@ export function pct(value: number, hasBase: boolean, digits = 1) {
 export const ACTIVE_STATUSES: CampaignStatus[] = ['scheduled', 'sending']
 export const isLive = (status: CampaignStatus) => status === 'sending' || status === 'scheduled'
 
-export const DEFAULT_AUDIENCE: Audience = { type: 'all', tag_ids: [], include_pending: false }
+export const DEFAULT_AUDIENCE: Audience = { type: 'all', tag_ids: [], include_pending: false, exclude_messaged: true }
 
 export function normalizeAudience(a: Partial<Audience> | null | undefined): Audience {
   return {
     type: a?.type === 'tags' ? 'tags' : 'all',
     tag_ids: Array.isArray(a?.tag_ids) ? a.tag_ids : [],
     include_pending: !!a?.include_pending,
+    exclude_messaged: a?.exclude_messaged !== false,
   }
 }
 
