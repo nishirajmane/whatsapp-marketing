@@ -39,7 +39,7 @@ function ensureMappingFillsTemplate(campaign: CampaignRow, template: TemplateSou
   try {
     buildTemplateOutbound(template, campaign.variables, SAMPLE_CONTACT);
   } catch (err) {
-    if (err instanceof TemplateParamError) throw new HttpError(400, 'INVALID_VARIABLES', err.message);
+    if (err instanceof TemplateParamError) throw new HttpError(400, err.code ?? 'INVALID_VARIABLES', err.message);
     throw err;
   }
 }
@@ -220,7 +220,7 @@ campaignRoutes.post('/:id/test', async (c) => {
   try {
     outbound = buildTemplateOutbound(source, campaign.variables, contact ?? { phone, name: null, email: null, attributes: {} });
   } catch (err) {
-    if (err instanceof TemplateParamError) throw new HttpError(400, 'INVALID_VARIABLES', err.message);
+    if (err instanceof TemplateParamError) throw new HttpError(400, err.code ?? 'INVALID_VARIABLES', err.message);
     throw err;
   }
 

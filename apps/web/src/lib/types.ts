@@ -255,6 +255,21 @@ export type Template = {
   updated_at: ISODateString
 }
 
+/** `media_assets` — uploaded files (images for now). `meta_handle` is written by the API when Meta needs the file. */
+export type MediaAsset = {
+  id: UUID
+  workspace_id: UUID
+  kind: 'image' | 'video' | 'document'
+  name: string
+  mime_type: string
+  size_bytes: number
+  storage_path: string
+  public_url: string
+  meta_handle: string | null
+  created_by: UUID | null
+  created_at: ISODateString
+}
+
 export type Campaign = {
   id: UUID
   workspace_id: UUID

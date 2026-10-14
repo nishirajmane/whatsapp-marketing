@@ -1,4 +1,6 @@
 import { Hono } from 'hono';
+import { z } from 'zod';
+import { ensureMetaHandle } from '../lib/mediaAssets.js';
 import { requireAccount } from '../lib/accounts.js';
 import { HttpError } from '../lib/errors.js';
 import { metaDownload, metaGet } from '../lib/meta.js';
@@ -10,6 +12,15 @@ interface MediaInfo {
   url?: string;
   mime_type?: string;
 }
+
+mediaRoutes.post('/assets/:id/meta-handle', async (c) => {
+  const id = z.string().uuid().safeParse(c.req.param('id'));
+  if (!id.success) throw new HttpError(400, 'VALIDATION_ERROR', 'Invalid asset id');
+  const workspaceId = c.get('workspaceId');
+  const account = await requireAccount(workspaceId);
+  const asset = await ensureMetaHandle(workspaceId, id.data, account.accessToken);
+  return c.json({ asset });
+});
 
 mediaRoutes.get('/:mediaId', async (c) => {
   const mediaId = c.req.param('mediaId');

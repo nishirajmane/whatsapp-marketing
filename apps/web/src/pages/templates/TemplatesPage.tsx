@@ -16,8 +16,10 @@ import { Spinner } from '@/components/ui/spinner'
 import { useWorkspace } from '@/hooks/useWorkspace'
 import { ApiError, getErrorMessage } from '@/lib/api'
 import { plural } from '@/lib/format'
+import { imageHeaderHandle } from '@/lib/media'
 import { templatePreviewText } from '@/lib/templates'
 import type { Template, TemplateCategory } from '@/lib/types'
+import { useMedia } from '@/pages/media/useMedia'
 import { TemplateCard, TemplateCardSkeleton } from './components/TemplateCard'
 import { TemplateDetailSheet } from './components/TemplateDetailSheet'
 import { CATEGORY_INFO, languageLabel, useDeleteTemplate, useSyncTemplates, useTemplates } from './useTemplates'
@@ -59,6 +61,13 @@ function TemplatesContent() {
   const { canManage } = useWorkspace()
   const templates = useTemplates()
   const remove = useDeleteTemplate()
+  const media = useMedia()
+  // Meta handle → public URL, so image-header templates can show their thumbnail.
+  const headerThumbs = useMemo(() => {
+    const byHandle = new Map<string, string>()
+    for (const a of media.data ?? []) if (a.meta_handle) byHandle.set(a.meta_handle, a.public_url)
+    return byHandle
+  }, [media.data])
 
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<string>('all')
@@ -220,6 +229,7 @@ function TemplatesContent() {
               onUse={() => use(t)}
               onDelete={() => setToDelete(t)}
               canDelete={canManage}
+              headerThumbUrl={headerThumbs.get(imageHeaderHandle(t.components) ?? '') ?? null}
             />
           ))}
         </div>

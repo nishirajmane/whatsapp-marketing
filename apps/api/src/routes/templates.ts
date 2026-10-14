@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requireAccount } from '../lib/accounts.js';
 import { ok, one, rows } from '../lib/db.js';
 import { HttpError, notFound } from '../lib/errors.js';
+import { buildImageHeader, ensureMetaHandle, withHeaderFirst } from '../lib/mediaAssets.js';
 import { metaDelete, metaGet, metaPost } from '../lib/meta.js';
 import { supabase } from '../lib/supabase.js';
 import type { TemplateComponent } from '../lib/templateParams.js';
@@ -108,12 +109,21 @@ const createSchema = z.object({
   category: z.enum(CATEGORIES),
   components: z.array(z.object({ type: z.string() }).loose()).min(1),
   parameterFormat: z.enum(['POSITIONAL', 'NAMED']).optional(),
+  /** Image header from the media library. Overrides any HEADER in `components`. */
+  headerMedia: z.object({ assetId: z.string().uuid() }).optional(),
 });
 
 templateRoutes.post('/', async (c) => {
   const workspaceId = c.get('workspaceId');
   const account = await requireAccount(workspaceId);
-  const body = await parseBody(c, createSchema);
+  const parsedBody = await parseBody(c, createSchema);
+  let components: object[] = parsedBody.components;
+  if (parsedBody.headerMedia) {
+    // headerMedia wins: any HEADER sent by the client is dropped and replaced.
+    const asset = await ensureMetaHandle(workspaceId, parsedBody.headerMedia.assetId, account.accessToken);
+    components = withHeaderFirst(parsedBody.components, buildImageHeader(asset.meta_handle!));
+  }
+  const body = { ...parsedBody, components };
 
   const created = await metaPost<{ id: string; status?: string; category?: string }>(
     account.accessToken,

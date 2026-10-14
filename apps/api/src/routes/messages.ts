@@ -71,7 +71,7 @@ messageRoutes.post('/send', async (c) => {
   try {
     outbound = buildTemplateOutbound(template, body.variables, contact);
   } catch (err) {
-    if (err instanceof TemplateParamError) throw new HttpError(400, 'INVALID_VARIABLES', err.message);
+    if (err instanceof TemplateParamError) throw new HttpError(400, err.code ?? 'INVALID_VARIABLES', err.message);
     throw err;
   }
 

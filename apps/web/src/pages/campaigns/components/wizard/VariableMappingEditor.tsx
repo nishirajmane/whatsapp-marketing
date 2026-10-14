@@ -1,11 +1,13 @@
 import { useId, type ReactNode } from 'react'
 import { Link2, Ticket } from 'lucide-react'
 
+import { MediaPicker } from '@/components/shared/MediaPicker'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { exampleBodyValues, exampleHeaderValues, parseTemplateComponents, templatePlaceholders } from '@/lib/templates'
-import type { ButtonVariableBinding, Template, VariableBinding, VariableMapping, VariableSource } from '@/lib/types'
+import type { ButtonVariableBinding, MediaAsset, Template, VariableBinding, VariableMapping, VariableSource } from '@/lib/types'
+import { useMedia } from '@/pages/media/useMedia'
 import { isHttpsUrl } from '../../wizard/wizardModel'
 
 const SOURCES: { value: VariableSource; label: string }[] = [
@@ -212,7 +214,16 @@ export function VariableMappingEditor({
     <div className="flex flex-col gap-5">
       {p.headerNeedsMedia && mediaType ? (
         <div>
-          <SectionTitle hint="A public https:// link Meta can download. Same file for every recipient.">Header {mediaType}</SectionTitle>
+          <SectionTitle hint={mediaType === 'image' ? 'Picked from your media library. Same image for every recipient.' : 'A public https:// link Meta can download. Same file for every recipient.'}>
+            Header {mediaType}
+          </SectionTitle>
+          {mediaType === 'image' ? (
+            <HeaderImagePicker
+              url={mapping.headerMedia?.url ?? ''}
+              invalid={mediaInvalid}
+              onPick={(asset) => onChange({ ...mapping, headerMedia: { type: 'image', url: asset.public_url } })}
+            />
+          ) : (
           <div className="grid gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             <Field data-invalid={mediaInvalid}>
               <FieldLabel htmlFor="hdr-media" className="sr-only">
@@ -224,7 +235,7 @@ export function VariableMappingEditor({
                 inputMode="url"
                 value={mapping.headerMedia?.url ?? ''}
                 onChange={(e) => onChange({ ...mapping, headerMedia: { ...mapping.headerMedia, type: mediaType, url: e.target.value.trim() } })}
-                placeholder={mediaType === 'image' ? 'https://cdn.example.com/banner.jpg' : mediaType === 'video' ? 'https://cdn.example.com/promo.mp4' : 'https://cdn.example.com/brochure.pdf'}
+                placeholder={mediaType === 'video' ? 'https://cdn.example.com/promo.mp4' : 'https://cdn.example.com/brochure.pdf'}
                 aria-invalid={mediaInvalid}
               />
               {mediaInvalid ? <FieldError>Enter a valid https:// URL</FieldError> : null}
@@ -245,6 +256,7 @@ export function VariableMappingEditor({
               </Field>
             ) : null}
           </div>
+          )}
         </div>
       ) : null}
 
@@ -331,6 +343,18 @@ export function VariableMappingEditor({
           </div>
         </div>
       ) : null}
+    </div>
+  )
+}
+
+/** Header image from the media library. Stores the public URL in the mapping (same shape as before). */
+function HeaderImagePicker({ url, invalid, onPick }: { url: string; invalid: boolean; onPick: (asset: MediaAsset) => void }) {
+  const media = useMedia()
+  const asset = media.data?.find((a) => a.public_url === url) ?? null
+  return (
+    <div className="flex flex-col gap-1.5">
+      <MediaPicker id="hdr-media" value={asset} previewUrl={url || null} invalid={invalid} onChange={onPick} />
+      {invalid ? <p className="text-xs text-destructive">Choose a header image</p> : null}
     </div>
   )
 }

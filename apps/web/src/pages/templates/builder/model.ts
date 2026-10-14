@@ -5,7 +5,7 @@
 import { z } from 'zod'
 
 import { extractPlaceholders } from '@/lib/templates'
-import type { TemplateButton, TemplateCategory, TemplateComponent } from '@/lib/types'
+import type { MediaAsset, TemplateButton, TemplateCategory, TemplateComponent } from '@/lib/types'
 
 export const NAME_REGEX = /^[a-z0-9_]{1,512}$/
 export const LIMITS = { headerText: 60, body: 1024, footer: 60, buttonText: 25, buttons: 10, urlButtons: 2, phoneButtons: 1, copyCode: 15 }
@@ -46,6 +46,8 @@ export const templateFormSchema = z
     headerType: z.enum(['NONE', 'TEXT', 'IMAGE', 'VIDEO', 'DOCUMENT']),
     headerText: z.string(),
     headerExample: z.string(),
+    /** IMAGE header: library asset. Sent to the API as `headerMedia.assetId`, never as a client component. */
+    headerAsset: z.custom<MediaAsset | null>(),
     body: z.string(),
     bodyExamples: z.record(z.string(), z.string().optional()),
     footer: z.string(),
@@ -79,8 +81,10 @@ export const templateFormSchema = z
         if (vars[0] !== '1') issue(['headerText'], 'Use {{1}} for the header variable')
         if (!v.headerExample.trim()) issue(['headerExample'], 'Add a sample value for {{1}}')
       }
+    } else if (v.headerType === 'IMAGE') {
+      if (!v.headerAsset) issue(['headerAsset'], 'Choose an image for the header')
     } else if (v.headerType !== 'NONE') {
-      issue(['headerType'], 'Media headers are coming soon — choose None or Text')
+      issue(['headerType'], 'Video and document headers are coming soon — choose None, Text or Image')
     }
 
     // body
@@ -149,6 +153,7 @@ export const DEFAULT_FORM: TemplateForm = {
   headerType: 'NONE',
   headerText: '',
   headerExample: '',
+  headerAsset: null,
   body: '',
   bodyExamples: {},
   footer: '',

@@ -24,6 +24,7 @@ const CampaignNewPage = lazy(() => import('@/pages/campaigns/CampaignNewPage'))
 const CampaignDetailPage = lazy(() => import('@/pages/campaigns/CampaignDetailPage'))
 const TemplatesPage = lazy(() => import('@/pages/templates/TemplatesPage'))
 const TemplateNewPage = lazy(() => import('@/pages/templates/TemplateNewPage'))
+const MediaPage = lazy(() => import('@/pages/media/MediaPage'))
 const AutomationsPage = lazy(() => import('@/pages/automations/AutomationsPage'))
 const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
@@ -105,6 +106,7 @@ export const router = createBrowserRouter([
                   { path: 'campaigns/:id/edit', element: <CampaignNewPage />, handle: h({ title: 'Edit campaign', parent: campaigns }) },
                   { path: 'templates', element: <TemplatesPage />, handle: h({ title: 'Templates' }) },
                   { path: 'templates/new', element: <TemplateNewPage />, handle: h({ title: 'New template', parent: templates }) },
+                  { path: 'media', element: <MediaPage />, handle: h({ title: 'Media' }) },
                   { path: 'automations', element: <AutomationsPage />, handle: h({ title: 'Automations' }) },
                   { path: 'settings', element: <SettingsPage />, handle: h({ title: 'Settings' }) },
                   { path: '*', element: <NotFoundPage />, handle: h({ title: 'Not found' }) },

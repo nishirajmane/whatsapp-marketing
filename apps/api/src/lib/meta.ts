@@ -32,7 +32,7 @@ export class MetaError extends Error {
   }
 }
 
-function toMetaError(status: number, json: unknown): MetaError {
+export function toMetaError(status: number, json: unknown): MetaError {
   const e = (json as GraphErrorBody | null)?.error;
   const details = e?.error_data?.details ?? null;
   const base = e?.message ?? `Meta API request failed (HTTP ${status})`;

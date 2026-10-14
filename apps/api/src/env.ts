@@ -31,6 +31,8 @@ const schema = z.object({
   META_WHATSAPP_ACCESS_TOKEN: optional,
   META_WHATSAPP_PHONE_NUMBER_ID: optional,
   META_WHATSAPP_WABA_ID: optional,
+  /** Meta App ID; required only for media uploads (template header handles). */
+  META_WHATSAPP_APP_ID: optional,
 });
 
 const parsed = schema.safeParse(process.env);

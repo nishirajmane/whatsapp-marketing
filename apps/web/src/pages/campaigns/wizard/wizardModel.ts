@@ -143,7 +143,10 @@ export function mappingIssues(template: Template | null | undefined, m: Variable
     const b = m.buttons?.find((x) => x.index === index)
     if (!b?.value?.trim()) issues.push(button.type === 'COPY_CODE' ? 'Enter the offer code for the copy-code button' : `Enter the URL value for “${button.text ?? 'website'}” button`)
   }
-  if (p.headerNeedsMedia && !isHttpsUrl(m.headerMedia?.url)) issues.push('Add a public https:// URL for the header media')
+  if (p.headerNeedsMedia && !isHttpsUrl(m.headerMedia?.url)) {
+    const format = parseTemplateComponents(template.components).header?.format
+    issues.push(format === 'IMAGE' ? 'Choose a header image' : 'Add a public https:// URL for the header media')
+  }
   return issues
 }
 

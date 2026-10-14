@@ -31,4 +31,5 @@ export const qk = {
   conversation: (wsId: string, id: string) => ['conversation', wsId, id] as const,
   messages: (wsId: string, conversationId: string) => ['messages', wsId, conversationId] as const,
   automations: (wsId: string) => ['automations', wsId] as const,
+  media: (wsId: string) => ['media', wsId] as const,
 } as const

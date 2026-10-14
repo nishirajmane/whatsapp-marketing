@@ -1,4 +1,4 @@
-import { AlertCircle, Eye, Languages, MoreHorizontal, Rocket, Trash2 } from 'lucide-react'
+import { AlertCircle, Eye, Image as ImageIcon, Languages, MoreHorizontal, Rocket, Trash2 } from 'lucide-react'
 
 import {
   DropdownMenu,
@@ -22,14 +22,18 @@ export function TemplateCard({
   onUse,
   onDelete,
   canDelete,
+  headerThumbUrl,
 }: {
   template: Template
   onOpen: () => void
   onUse: () => void
   onDelete: () => void
   canDelete: boolean
+  /** Library image for an IMAGE header (matched by Meta handle); null if unknown. */
+  headerThumbUrl?: string | null
 }) {
   const approved = template.status === 'APPROVED'
+  const imageHeader = (template.components ?? []).some((c) => c.type === 'HEADER' && c.format === 'IMAGE')
   return (
     <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card shadow-xs transition-[box-shadow,border-color] focus-within:border-primary/40 hover:border-primary/30 hover:shadow-md">
       <button
@@ -38,12 +42,17 @@ export function TemplateCard({
         className="relative block h-56 overflow-hidden text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
         aria-label={`View template ${template.name}`}
       >
-        <WhatsAppPreview components={template.components} frame={false} className="pointer-events-none h-[118%] rounded-none [zoom:0.85] [&>div]:min-h-full [&>div]:rounded-none" />
+        <WhatsAppPreview components={template.components} headerMediaUrl={headerThumbUrl ?? null} frame={false} className="pointer-events-none h-[118%] rounded-none [zoom:0.85] [&>div]:min-h-full [&>div]:rounded-none" />
         <span aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-card to-transparent" />
       </button>
       <div className="flex flex-1 flex-col gap-2.5 border-t p-4">
         <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
+          {imageHeader ? (
+            <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-muted" title="Image header">
+              {headerThumbUrl ? <img src={headerThumbUrl} alt="" loading="lazy" className="size-full object-cover" /> : <ImageIcon className="size-4 text-muted-foreground" aria-hidden />}
+            </span>
+          ) : null}
+          <div className="min-w-0 flex-1">
             <h3 className="truncate font-mono text-sm font-medium" title={template.name}>
               {template.name}
             </h3>

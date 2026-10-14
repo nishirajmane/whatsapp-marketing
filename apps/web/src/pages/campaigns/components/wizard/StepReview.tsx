@@ -120,6 +120,12 @@ export function StepReview({
                       ))}
                     </ul>
                   ) : null}
+                  {state.variables.headerMedia?.type === 'image' && state.variables.headerMedia.url ? (
+                    <div className="mt-2 flex items-center gap-2">
+                      <img src={state.variables.headerMedia.url} alt="Header image" loading="lazy" className="size-12 rounded-md border object-cover" />
+                      <span className="text-xs text-muted-foreground">Header image</span>
+                    </div>
+                  ) : null}
                 </>
               ) : (
                 <p className="text-destructive">No template selected</p>

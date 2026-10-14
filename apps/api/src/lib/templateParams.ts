@@ -52,7 +52,11 @@ export interface ContactData {
 
 /** Thrown when a template cannot be filled from the given mapping. Message is user-presentable. */
 export class TemplateParamError extends Error {
-  constructor(message: string) {
+  constructor(
+    message: string,
+    /** Optional API error code overriding the default INVALID_VARIABLES. */
+    public readonly code?: string,
+  ) {
     super(message);
     this.name = 'TemplateParamError';
   }
@@ -177,7 +181,7 @@ export function buildTemplateComponents(input: BuildInput): BuiltTemplate {
     } else if (format === 'IMAGE' || format === 'VIDEO' || format === 'DOCUMENT') {
       const kind = format.toLowerCase();
       const media = mapping.headerMedia;
-      if (!media?.url) throw new TemplateParamError(`Template requires a ${kind} header (headerMedia.url)`);
+      if (!media?.url) throw new TemplateParamError(`Template requires a ${kind} header (headerMedia.url)`, 'HEADER_MEDIA_REQUIRED');
       if (media.type !== kind) {
         throw new TemplateParamError(`Template header is ${kind} but headerMedia.type is ${media.type}`);
       }

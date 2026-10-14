@@ -83,10 +83,19 @@ const CODE_MESSAGES: Partial<Record<ApiErrorCode, string>> = {
   PLAN_LIMIT_CONTACTS: 'You’ve reached the free trial limit of 50 contacts. Upgrade to Pro for unlimited contacts.',
 }
 
+/** Media-related codes: friendly copy always wins over the server message. */
+const MEDIA_CODE_MESSAGES: Partial<Record<ApiErrorCode, string>> = {
+  UNSUPPORTED_MEDIA: 'WhatsApp only accepts JPEG, PNG or WebP images for headers.',
+  META_UPLOAD_FAILED: 'WhatsApp couldn’t accept this image. Try another image, then submit again.',
+  HEADER_MEDIA_REQUIRED: 'Choose an image for the header before submitting.',
+}
+
 /** Best-effort human message for any thrown value (for toasts). */
 export function getErrorMessage(error: unknown, fallback = 'Something went wrong'): string {
   if (error instanceof ApiError) {
     if (isColdStartError(error)) return 'The server is waking up — please try again in a few seconds.'
+    const media = MEDIA_CODE_MESSAGES[error.code]
+    if (media) return media
     return error.message || CODE_MESSAGES[error.code as ApiErrorCode] || fallback
   }
   if (error instanceof Error) return error.message || fallback
@@ -207,6 +216,8 @@ export type CreateTemplateInput = {
   category: TemplateCategory
   components: TemplateComponent[]
   parameterFormat?: TemplateParameterFormat
+  /** IMAGE header: the API uploads the asset to Meta and builds the header itself. */
+  headerMedia?: { assetId: string }
 }
 
 /** Send pacing for the current workspace (`GET/PUT /api/pacing`). */

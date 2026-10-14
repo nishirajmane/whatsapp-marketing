@@ -75,6 +75,9 @@ function MessageCard({ campaign }: { campaign: Campaign }) {
           <span className="inline-flex items-center gap-1 font-mono text-foreground">
             <FileText className="size-3.5" aria-hidden /> {name}
           </span>
+          {resolved.headerMedia?.type === 'image' && isHttpsUrl(resolved.headerMedia.url) ? (
+            <img src={resolved.headerMedia.url} alt="" loading="lazy" className="size-5 rounded border object-cover" title="Header image" />
+          ) : null}
           {category ? <span>· {CATEGORY_INFO[category]?.label ?? category}</span> : null}
           {language ? (
             <span className="inline-flex items-center gap-1">

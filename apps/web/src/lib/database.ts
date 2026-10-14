@@ -14,6 +14,7 @@ import type {
   Conversation,
   DashboardStats,
   Json,
+  MediaAsset,
   Message,
   Profile,
   Tag,
@@ -120,6 +121,11 @@ export type Database = {
           Rel<'automations_workspace_id_fkey', 'workspace_id', 'workspaces'>,
           Rel<'automations_template_id_fkey', 'template_id', 'templates'>,
         ]
+      >
+      media_assets: Table<
+        MediaAsset,
+        InsertOf<MediaAsset, 'workspace_id' | 'kind' | 'name' | 'mime_type' | 'size_bytes' | 'storage_path' | 'public_url'>,
+        [Rel<'media_assets_workspace_id_fkey', 'workspace_id', 'workspaces'>]
       >
       webhook_events: Table<
         WebhookEvent,

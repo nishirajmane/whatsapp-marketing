@@ -9,6 +9,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/animate-ui/components/r
 import { Switch } from '@/components/animate-ui/components/radix/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/animate-ui/components/radix/tooltip'
 import { ConnectionGate } from '@/components/shared/ConnectionGate'
+import { MediaPicker } from '@/components/shared/MediaPicker'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { WhatsAppPreview } from '@/components/shared/WhatsAppPreview'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
@@ -42,7 +43,7 @@ const CATEGORY_ICON: Record<TemplateCategory, typeof Megaphone> = { MARKETING: M
 const HEADER_OPTIONS: { value: HeaderType; label: string; icon: typeof Type; soon?: boolean }[] = [
   { value: 'NONE', label: 'None', icon: X },
   { value: 'TEXT', label: 'Text', icon: Type },
-  { value: 'IMAGE', label: 'Image', icon: Image, soon: true },
+  { value: 'IMAGE', label: 'Image', icon: Image },
   { value: 'VIDEO', label: 'Video', icon: Video, soon: true },
   { value: 'DOCUMENT', label: 'Document', icon: FileText, soon: true },
 ]
@@ -122,7 +123,14 @@ function Builder() {
     async (v) => {
       setServerError(null)
       try {
-        await create.mutateAsync({ name: v.name, language: v.language, category: v.category, components: buildComponents(v) })
+        await create.mutateAsync({
+          name: v.name,
+          language: v.language,
+          category: v.category,
+          components: buildComponents(v),
+          // The API uploads the image to Meta (if needed) and builds the header itself.
+          ...(v.headerType === 'IMAGE' && v.headerAsset ? { headerMedia: { assetId: v.headerAsset.id } } : {}),
+        })
         toast.success('Submitted for review', { description: 'Meta usually reviews templates within minutes, sometimes up to 24 hours.' })
         form.reset(v)
         navigate('/templates')
@@ -348,11 +356,24 @@ function Builder() {
                       ) : null}
                     </div>
                   ) : null}
+                  {headerType === 'IMAGE' ? (
+                    <Field data-invalid={!!errors.headerAsset}>
+                      <FieldLabel htmlFor="tpl-header-image">Header image</FieldLabel>
+                      <MediaPicker
+                        id="tpl-header-image"
+                        value={values.headerAsset ?? null}
+                        onChange={(asset) => setValue('headerAsset', asset, { shouldDirty: true, shouldValidate: true })}
+                        invalid={!!errors.headerAsset}
+                      />
+                      <FieldDescription>Shown above the message for every recipient. JPEG, PNG or WebP.</FieldDescription>
+                      <FieldError errors={[errors.headerAsset]} />
+                    </Field>
+                  ) : null}
                   <Alert className="border-info/25 bg-info/5">
                     <Info className="text-info" />
                     <AlertDescription>
-                      Image, video and document headers need a media sample uploaded to Meta, which isn’t supported here yet. Create those in Meta’s
-                      WhatsApp Manager, then use <strong>Sync from Meta</strong>.
+                      Video and document headers need a sample uploaded to Meta, which isn’t supported here yet. Create those in Meta’s WhatsApp
+                      Manager, then use <strong>Sync from Meta</strong>.
                     </AlertDescription>
                   </Alert>
                 </FieldGroup>
@@ -406,6 +427,7 @@ function Builder() {
                 components={preview.components}
                 bodyValues={preview.bodyValues}
                 headerValues={preview.headerValues}
+                headerMediaUrl={values.headerType === 'IMAGE' ? (values.headerAsset?.public_url ?? null) : null}
                 businessName={whatsapp.account?.verified_name}
                 useExamples={false}
               />

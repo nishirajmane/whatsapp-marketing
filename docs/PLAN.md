@@ -77,7 +77,8 @@ All `/api/*` require `Authorization: Bearer <supabase access_token>` and `x-work
 | POST | `/api/whatsapp/refresh` | – | `{ account }` |
 | DELETE | `/api/whatsapp/account` | – | `{ ok }` |
 | POST | `/api/templates/sync` | – | `{ synced: number }` |
-| POST | `/api/templates` | `{ name, language, category, components, parameterFormat? }` | `{ template }` |
+| POST | `/api/templates` | `{ name, language, category, components, parameterFormat?, headerMedia?: { assetId } }` | `{ template }`; `headerMedia` adds an IMAGE header (uploads the asset to Meta if needed) and replaces any client-sent HEADER; `415 UNSUPPORTED_MEDIA`, `502 META_UPLOAD_FAILED` |
+| POST | `/api/media/assets/:id/meta-handle` | – | `{ asset }` (uploads the image to Meta's Resumable Upload API once, stores `meta_handle`; `404 NOT_FOUND`, `415 UNSUPPORTED_MEDIA` (only jpeg/png/webp, max 16 MB), `502 META_UPLOAD_FAILED`) |
 | DELETE | `/api/templates/:id` | – | `{ ok }` |
 | POST | `/api/messages/send` | `{ contactId, type: "text", text }` or `{ contactId, type: "template", templateId, variables }` | `{ message }`; `409 WINDOW_CLOSED` if free-form text outside the 24h window; `409 OPTED_OUT` for templates to opted-out contacts |
 | POST | `/api/campaigns/:id/launch` | `{ scheduledAt?: ISO string \| null }` | `{ campaign }` |
@@ -86,6 +87,8 @@ All `/api/*` require `Authorization: Bearer <supabase access_token>` and `x-work
 | POST | `/api/campaigns/:id/cancel` | – | `{ campaign }` (scheduled, sending or paused) |
 | POST | `/api/campaigns/:id/test` | `{ phone }` | `{ ok, waMessageId }` |
 | GET | `/api/media/:mediaId` | – | binary stream (frontend fetches as blob with auth header) |
+
+Header-media error (HTTP 400): `HEADER_MEDIA_REQUIRED` when a template with an IMAGE/VIDEO/DOCUMENT header is sent (message send, campaign launch/test) without `variables.headerMedia.url`.
 
 Plan-limit errors (HTTP 402): `PLAN_LIMIT_MESSAGES` (send, campaign launch/test when the trial's 100 outbound messages would be exceeded) and `PLAN_LIMIT_CONTACTS` (creating/importing contacts beyond 50 on trial; raised by a DB trigger and mapped by the API).
 
@@ -108,6 +111,7 @@ META_WHATSAPP_WEBHOOK_VERIFY_TOKEN=...   (secret)
 META_WHATSAPP_ACCESS_TOKEN=              (optional fallback / bootstrap)
 META_WHATSAPP_PHONE_NUMBER_ID=           (optional, pre-fills connect form)
 META_WHATSAPP_WABA_ID=                   (optional)
+META_WHATSAPP_APP_ID=                    (optional; required for media uploads / image template headers)
 ```
 **Web (build-time, public):** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publishable), `VITE_API_URL`.
 
@@ -123,6 +127,8 @@ META_WHATSAPP_WABA_ID=                   (optional)
 8. **Settings** – WhatsApp connection (connect / refresh / disconnect, quality & tier), webhook URL + verify token, workspace (name, timezone, opt-out keywords/replies), profile, theme.
 
 **Plans.** `workspaces.plan` is `trial` (default: 100 outbound messages lifetime, 50 contacts) or `pro` ($50/month, unlimited platform usage; Meta's per-message fees are billed by Meta separately). Usage comes from the `plan_usage` RPC. The API blocks over-limit sends, rejects campaigns larger than the remaining allowance, and the worker skips recipients (`PLAN_LIMIT`) once the allowance runs out. Automation and opt-in/out auto-replies are never blocked but count toward usage. Payments are not integrated yet; the Upgrade button is a placeholder (`TODO(payments)`).
+
+**Media.** Images live in the public Supabase Storage bucket `media`, tracked in `media_assets`. To create a template with an image header, the API uploads the file to Meta's Resumable Upload API (needs `META_WHATSAPP_APP_ID`), caches the returned handle in `media_assets.meta_handle` (API-written only) and puts `{type:'HEADER', format:'IMAGE', example:{header_handle:[handle]}}` first in the template. At send time the public URL is passed as `variables.headerMedia` and becomes a `header` component with `image: { link }`. Only jpeg/png/webp up to 16 MB for now.
 
 **Send pacing.** Each workspace has a daily send quota (`daily_send_limit`, counted per workspace-timezone day in `daily_sends`). The worker reserves quota with `reserve_daily_sends` before claiming recipients and refunds what it could not use; once the quota is spent, remaining recipients stay queued and resume the next day. Optional warm-up for new numbers caps sends at 20/day on days 1-7 and 50/day on days 8-14 (never above the daily limit), then the daily limit applies. A per-contact frequency cap (default 72 h, `0` disables) defers recipients whose `last_marketing_at` is inside the window; they stay queued, not dropped. Campaigns can be paused (`sending`/`scheduled` -> `paused`) and resumed; already-sent recipients are untouched and paused campaigns are never completed.
 
