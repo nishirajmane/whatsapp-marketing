@@ -118,6 +118,44 @@ const MANIFESTO: { t: string; g?: boolean }[] = [
   { t: 'human.' },
 ]
 
+const PLANS = [
+  {
+    key: 'free',
+    d: '0%',
+    tier: 'Free trial',
+    badge: 'No card needed',
+    price: '$0',
+    priceNote: 'to start',
+    desc: 'Everything you need to run your first campaigns and conversations.',
+    cta: 'Start free trial',
+    pro: false,
+    features: [
+      '100 messages',
+      'Up to 50 contacts',
+      'Campaigns, templates and automations',
+      'Shared real-time inbox',
+      'Consent and opt-out tools',
+    ],
+  },
+  {
+    key: 'pro',
+    d: '4%',
+    tier: 'Pro',
+    badge: 'For growing teams',
+    price: '$50',
+    priceNote: 'per month',
+    desc: 'No caps on contacts or messages sent through Nudge.',
+    cta: 'Upgrade to Pro',
+    pro: true,
+    features: [
+      'Unlimited contacts',
+      'Unlimited messages',
+      'Everything in the free trial',
+      'Priority support',
+    ],
+  },
+]
+
 const TRUST = [
   { d: '0%', title: 'Official API', body: 'Runs on Meta’s WhatsApp Business Platform.' },
   { d: '3%', title: 'Consent-first', body: 'Opted-out contacts are never messaged.' },
@@ -139,8 +177,12 @@ const FAQ = [
     a: 'Only people who agreed to hear from you. Nudge tracks consent per contact, leaves opted-out contacts out of every campaign and handles STOP replies automatically.',
   },
   {
-    q: 'What does sending cost?',
-    a: 'Meta charges per delivered template message, with rates that depend on the message category and the country. Replies inside the 24-hour customer service window are free-form.',
+    q: 'What happens when the free trial runs out?',
+    a: 'Sending pauses once you’ve used your 100 trial messages or reached 50 contacts. Nothing is deleted — upgrade to Pro and both limits lift straight away.',
+  },
+  {
+    q: 'What does WhatsApp charge for messages?',
+    a: 'Meta charges per delivered template message, with rates that depend on the message category and the country. Replies inside the 24-hour customer service window are free-form. These fees are billed by Meta, separate from your Nudge plan.',
   },
   {
     q: 'Will replies show up in real time?',
@@ -172,6 +214,14 @@ function Arrow() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  )
+}
+
+function Check({ color }: { color: string }) {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 6 9 17l-5-5" />
     </svg>
   )
 }
@@ -246,6 +296,7 @@ export default function LandingPage() {
             <div className="nav-links">
               <a href="#features">Product</a>
               <a href="#how">How it works</a>
+              <a href="#pricing">Pricing</a>
               <a href="#faq">FAQ</a>
             </div>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -588,6 +639,51 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <section className="wrap sec" id="pricing">
+          <span className="mono rv">Pricing</span>
+          <h2 className="rv">Start free. Upgrade when you’re sending.</h2>
+          <p className="sub rv">
+            Try Nudge with real conversations on the free trial, then move to Pro when you’re ready to scale.
+          </p>
+          <div className="plans">
+            {PLANS.map((plan) => (
+              <article className={plan.pro ? 'plan pro rv' : 'plan rv'} style={cssVar('--d', plan.d)} key={plan.key}>
+                <div className="tier">
+                  {plan.tier}
+                  <span className="badge">{plan.badge}</span>
+                </div>
+                <div className="price">
+                  {plan.price}
+                  <small>{plan.priceNote}</small>
+                </div>
+                <p className="desc">{plan.desc}</p>
+                {plan.pro ? (
+                  <Link className="btn btn-primary" to={startTo}>
+                    {plan.cta}
+                    <Arrow />
+                  </Link>
+                ) : (
+                  <Link className="btn btn-ghost" to={startTo}>
+                    {plan.cta}
+                  </Link>
+                )}
+                <ul>
+                  {plan.features.map((f) => (
+                    <li key={f}>
+                      <Check color={plan.pro ? '#25D366' : '#0A7A43'} />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+          <p className="plan-note rv">
+            WhatsApp charges per delivered template message, with rates that depend on the message category and the country. Those
+            fees are billed by Meta and are separate from your Nudge plan.
+          </p>
+        </section>
+
         <section className="wrap sec" id="faq">
           <div className="faq">
             <div className="rv">
@@ -649,6 +745,7 @@ export default function LandingPage() {
           <div>
             <h4>Company</h4>
             <a href="#how">How it works</a>
+            <a href="#pricing">Pricing</a>
             <a href="#faq">FAQ</a>
           </div>
           <div>
