@@ -1,4 +1,4 @@
--- Kynzora Reach — scheduler / keep-alive (run after the API is live)
+-- Nudge — scheduler / keep-alive (run after the API is live)
 -- Pings the API every 5 minutes so the Render free instance stays awake and
 -- scheduled campaigns are picked up; prunes the webhook log daily.
 

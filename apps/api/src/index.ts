@@ -74,7 +74,7 @@ app.route('/api', api);
 // ───────────────────────── boot & shutdown ─────────────────────────
 
 const server = serve({ fetch: app.fetch, port: env.PORT, hostname: '0.0.0.0' }, (info) => {
-  log.info(`Kynzora Reach API ${VERSION} listening on ${info.address}:${info.port} (${env.NODE_ENV})`);
+  log.info(`Nudge API ${VERSION} listening on ${info.address}:${info.port} (${env.NODE_ENV})`);
 });
 worker.start();
 

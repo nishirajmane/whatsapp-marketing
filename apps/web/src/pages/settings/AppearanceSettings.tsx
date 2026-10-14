@@ -8,8 +8,8 @@ import { SettingsSection } from './SettingsSection'
 /** Hard-coded palette swatches so previews look right regardless of the active theme. */
 type Palette = { bg: string; card: string; side: string; line: string; text: string; muted: string; primary: string; accent: string }
 const PALETTES: Record<'light' | 'dark', Palette> = {
-  light: { bg: '#f8fbf9', card: '#ffffff', side: '#f2f7f4', line: '#e1e9e4', text: '#1d2b26', muted: '#c9d5cf', primary: '#0f8a63', accent: '#f2b33d' },
-  dark: { bg: '#0f1714', card: '#161f1c', side: '#121a17', line: '#26302c', text: '#e9f1ed', muted: '#3a4641', primary: '#3fcf97', accent: '#f0b44a' },
+  light: { bg: '#FFFFFF', card: '#FFFFFF', side: '#F5F5F3', line: '#E4E5E3', text: '#0B0F0D', muted: '#D5D7D5', primary: '#25D366', accent: '#F5A524' },
+  dark: { bg: '#0B141A', card: '#111B21', side: '#0E181E', line: '#222E35', text: '#E9EDEF', muted: '#33434C', primary: '#25D366', accent: '#F5A524' },
 }
 
 function MiniUI({ p }: { p: Palette }) {
@@ -48,7 +48,7 @@ export function AppearanceSettings() {
   const { theme, setTheme, resolvedTheme } = useTheme()
 
   return (
-    <SettingsSection title="Appearance" description={`Choose how Kynzora Reach looks on this device. Currently ${resolvedTheme}.`}>
+    <SettingsSection title="Appearance" description={`Light, dark or follow your device. Nudge is currently in ${resolvedTheme} mode.`}>
       <div role="radiogroup" aria-label="Theme" className="grid gap-4 sm:grid-cols-3">
         {OPTIONS.map((o) => {
           const selected = theme === o.value

@@ -1,4 +1,4 @@
-# Kynzora Reach — Frontend guide (`apps/web`)
+# Nudge — Frontend guide (`apps/web`)
 
 Read this before building a page. The foundation (design system, shell, auth, providers, shared components, API client, Settings) is done; page agents fill in the placeholder pages.
 
@@ -46,7 +46,7 @@ src/
     ui/                     shadcn components (do not hand-edit casually; see §10)
     animate-ui/             animate-ui components/primitives (components/radix/*, components/buttons/*, primitives/*)
     animated-icons/         lucide-animated icons + index.ts (useAnimatedIcon)
-    brand/Logo.tsx          <Logo/>, <LogoMark/>
+    brand/Logo.tsx          <Logo variant=full|mark|wordmark|stacked/>, <LogoMark tone=tile|green|mono animated/>, <Wordmark/>
     layout/                 AppShell, AppSidebar, TopBar, MobileTabBar (+More sheet), ConnectionPill, ThemeToggle, UserMenu, nav.ts
     auth/                   AuthLayout, BrandIllustration
     shared/                 reusable app components (see §4) — barrel: `@/components/shared`
@@ -68,15 +68,15 @@ Defined in `src/index.css` as oklch CSS variables (`:root` + `.dark`), exposed a
 
 | Token | Use |
 |---|---|
-| `background` / `foreground` | page canvas / body text (faint green-tinted neutrals) |
+| `background` / `foreground` | page canvas / body text (faint warm-tinted neutrals) |
 | `card`, `popover` | surfaces (cards, menus, dialogs) |
-| `primary` (emerald) | primary buttons, active nav, links, focus, brand |
-| `highlight` (warm amber) + `highlight-foreground` | sparing emphasis: "new", promos, placeholders chips, badges. **Not** for hovers |
+| `primary` (green) + `primary-foreground` (near-black #0B0F0D, never white) | primary buttons, active nav, focus, brand fills. Green as **text** (links, eyebrow labels, icons on light surfaces) must use `text-primary-ink` (AA on light backgrounds) — never `text-primary` |
+| `highlight` (amber) + `highlight-foreground` | sparing emphasis: "new", promos, placeholders chips, badges. **Not** for hovers |
 | `secondary`, `muted`, `accent` | subtle fills; `accent` = hover/selected rows & menu items |
 | `muted-foreground` | secondary text (AA on background) |
 | `success` / `warning` / `info` / `destructive` (+ `-foreground`) | semantic states. Soft style: `bg-success/10 text-success` |
 | `border`, `input`, `ring` | lines, inputs, focus |
-| `chart-1..5` | emerald · sky · amber · violet · rose (use `var(--chart-n)` in Recharts / `ChartConfig`) |
+| `chart-1..5` | green · blue · amber · violet · slate (use `var(--chart-n)` in Recharts / `ChartConfig`) |
 | `sidebar-*` | sidebar only |
 | `wa-wallpaper`, `wa-bubble-in`, `wa-bubble-out`, `wa-meta`, `wa-link`, `wa-tick` | WhatsApp chat surfaces (inbox thread, previews) |
 

@@ -47,14 +47,14 @@ export function ContactsToolbar({ filters, onFiltersChange, sort, ascending, onS
             onToggle={(tag, was) => set({ tagIds: was ? filters.tagIds.filter((t) => t !== tag.id) : [...filters.tagIds, tag.id] })}
             placeholder="Filter by tag…"
             trigger={
-              <Button variant="outline" className={cn('shrink-0', filters.tagIds.length && 'border-primary/40 bg-primary/5')} disabled={!tags.length}>
+              <Button variant="outline" className={cn('shrink-0', filters.tagIds.length && 'border-primary/40 bg-muted')} disabled={!tags.length}>
                 <Tags />
                 {filters.tagIds.length ? `Tags · ${filters.tagIds.length}` : 'Tags'}
               </Button>
             }
           />
           <Select value={filters.optIn} onValueChange={(v) => set({ optIn: v as OptInStatus | 'all' })}>
-            <SelectTrigger className={cn('w-auto shrink-0 gap-2', filters.optIn !== 'all' && 'border-primary/40 bg-primary/5')} aria-label="Filter by opt-in status">
+            <SelectTrigger className={cn('w-auto shrink-0 gap-2', filters.optIn !== 'all' && 'border-primary/40 bg-muted')} aria-label="Filter by opt-in status">
               <ListFilter className="text-muted-foreground" />
               <SelectValue />
             </SelectTrigger>
@@ -68,7 +68,7 @@ export function ContactsToolbar({ filters, onFiltersChange, sort, ascending, onS
             </SelectContent>
           </Select>
           <Select value={filters.source} onValueChange={(v) => set({ source: v as ContactSource | 'all' })}>
-            <SelectTrigger className={cn('w-auto shrink-0', filters.source !== 'all' && 'border-primary/40 bg-primary/5')} aria-label="Filter by source">
+            <SelectTrigger className={cn('w-auto shrink-0', filters.source !== 'all' && 'border-primary/40 bg-muted')} aria-label="Filter by source">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

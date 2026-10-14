@@ -13,7 +13,7 @@ export const config = {
   supabaseUrl: clean(env.VITE_SUPABASE_URL),
   supabaseAnonKey: clean(env.VITE_SUPABASE_ANON_KEY),
   apiUrl: clean(env.VITE_API_URL).replace(/\/+$/, ''),
-  appName: 'Kynzora Reach',
+  appName: 'Nudge',
 } as const
 
 function isHttpUrl(value: string) {

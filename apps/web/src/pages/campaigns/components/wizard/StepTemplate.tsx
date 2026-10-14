@@ -27,7 +27,7 @@ function TemplateOption({ template, selected, onSelect }: { template: Template; 
       onClick={onSelect}
       className={cn(
         'relative flex w-full min-w-0 flex-col gap-1.5 rounded-lg border p-3 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-        selected ? 'border-primary/60 bg-primary/5 ring-1 ring-primary/30' : 'hover:border-primary/30 hover:bg-accent/40',
+        selected ? 'border-primary/60 bg-muted ring-1 ring-primary/30' : 'hover:border-primary/30 hover:bg-accent/40',
       )}
     >
       <span className="flex items-start justify-between gap-2">

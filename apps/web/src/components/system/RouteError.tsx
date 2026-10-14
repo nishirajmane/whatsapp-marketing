@@ -11,7 +11,7 @@ export function RouteError() {
   if (isRouteErrorResponse(error) && error.status === 404) {
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-3 p-4 text-center">
-        <p className="font-numeric text-5xl font-semibold text-primary">404</p>
+        <p className="font-numeric text-5xl font-semibold text-primary-ink">404</p>
         <p className="text-muted-foreground">This page doesn’t exist.</p>
         <Button onClick={() => navigate('/')}>Go home</Button>
       </div>

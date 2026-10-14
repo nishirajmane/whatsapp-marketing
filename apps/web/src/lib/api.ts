@@ -1,5 +1,5 @@
 /**
- * Typed client for the Kynzora Reach API (PLAN.md §5).
+ * Typed client for the Nudge API (PLAN.md §5).
  *
  * Every `/api/*` call sends `Authorization: Bearer <supabase access token>`
  * and `x-workspace-id`. Error bodies `{ error: { code, message } }` are

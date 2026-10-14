@@ -2,7 +2,7 @@ import { downloadCsv, toCsv } from '@/lib/csv'
 import { sampleCsv, type InvalidRow } from './importLogic'
 
 export function downloadSample() {
-  downloadCsv(sampleCsv(), 'kynzora-contacts-sample.csv')
+  downloadCsv(sampleCsv(), 'nudge-contacts-sample.csv')
 }
 
 export function downloadInvalid(rows: InvalidRow[]) {

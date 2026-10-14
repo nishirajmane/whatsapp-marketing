@@ -53,7 +53,7 @@ export function NoConversationsYet({ compact }: { compact?: boolean }) {
       variant={compact ? 'plain' : 'card'}
       size={compact ? 'sm' : 'lg'}
       title="No conversations yet"
-      description="When customers message your WhatsApp number — or reply to a campaign — their chats appear here in real time. Make sure the webhook is configured in Meta so inbound messages reach Kynzora Reach."
+      description="When customers message your WhatsApp number — or reply to a campaign — their chats appear here in real time. Make sure the webhook is configured in Meta so inbound messages reach Nudge."
       action={
         canManage ? (
           <Button asChild variant="outline" size="sm">

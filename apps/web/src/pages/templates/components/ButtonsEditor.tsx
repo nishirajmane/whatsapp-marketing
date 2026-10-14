@@ -55,7 +55,7 @@ export function ButtonsEditor() {
             >
               <div className="mb-3 flex items-center justify-between gap-2">
                 <span className="flex items-center gap-2 text-sm font-medium">
-                  <span className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
+                  <span className="flex size-7 items-center justify-center rounded-md bg-muted text-primary-ink">
                     <kind.icon className="size-3.5" aria-hidden />
                   </span>
                   {kind.label}

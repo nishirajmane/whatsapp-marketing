@@ -2,25 +2,52 @@ import { useId } from 'react'
 
 import { cn } from '@/lib/utils'
 
+/**
+ * Nudge brand marks.
+ *
+ * Mark: a friendly speech bubble with a forward arrow cut into it — "a message, nudged on its way".
+ * Wordmark: lowercase `nudge` in Geist 600, tracking -0.05em, colour from currentColor.
+ */
+
+export type LogoTone = 'brand' | 'tile' | 'mono'
+
 export type LogoMarkProps = {
   /** px, default 28 */
   size?: number
   className?: string
   /** Accessible title; omit when a visible wordmark is next to it. */
   title?: string
+  /**
+   * 'brand' — solid WhatsApp-green bubble, near-black arrow (default)
+   * 'tile'  — near-black rounded tile with the green bubble (app-icon style)
+   * 'mono'  — bare bubble in currentColor, arrow cut out (one-colour use)
+   */
+  tone?: LogoTone
+  /** Gently pushes the arrow forward (loaders, empty states). Respects reduced motion. */
+  animated?: boolean
 }
 
-/**
- * Kynzora Reach mark — a chat bubble with an amber "message core"
- * emitting two reach arcs, on an emerald squircle.
- */
-export function LogoMark({ size = 28, className, title }: LogoMarkProps) {
+const BUBBLE =
+  'M16 5.5c5.8 0 10.5 4.2 10.5 9.5S21.8 24.5 16 24.5c-1.4 0-2.7-.2-3.9-.7L7 26l1.4-4.3C6.8 20 5.5 17.7 5.5 15 5.5 9.7 10.2 5.5 16 5.5Z'
+const ARROW_SHAFT = 'M11.4 15h8.8'
+const ARROW_HEAD = 'M16.6 11l4 4-4 4'
+
+export function LogoMark({ size = 28, className, title, tone = 'brand', animated = false }: LogoMarkProps) {
   const id = useId().replace(/:/g, '')
+  const tile = tone === 'tile'
+  const mono = tone === 'mono'
+  const arrow = (
+    <g className={animated ? 'animate-nudge' : undefined}>
+      <path d={ARROW_SHAFT} />
+      <path d={ARROW_HEAD} />
+    </g>
+  )
+
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 32 32"
+      viewBox={tile ? '0 0 32 32' : '4 4 24 24'}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={cn('shrink-0', className)}
@@ -29,68 +56,90 @@ export function LogoMark({ size = 28, className, title }: LogoMarkProps) {
     >
       {title ? <title>{title}</title> : null}
       <defs>
-        <linearGradient id={`${id}-bg`} x1="2" y1="1" x2="30" y2="31" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#2fd39a" />
-          <stop offset="0.55" stopColor="#0e9f73" />
-          <stop offset="1" stopColor="#06694f" />
-        </linearGradient>
-        <radialGradient id={`${id}-shine`} cx="8" cy="4" r="20" gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#ffffff" stopOpacity="0.35" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
-        </radialGradient>
+        {mono ? (
+          <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32">
+            <rect width="32" height="32" fill="#fff" />
+            <g stroke="#000" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              {arrow}
+            </g>
+          </mask>
+        ) : null}
       </defs>
-      <rect width="32" height="32" rx="9" fill={`url(#${id}-bg)`} />
-      <rect width="32" height="32" rx="9" fill={`url(#${id}-shine)`} />
-      <rect x="0.5" y="0.5" width="31" height="31" rx="8.5" stroke="#ffffff" strokeOpacity="0.14" />
-      {/* bubble */}
-      <circle cx="13" cy="16" r="7" fill="#ffffff" />
-      <path d="M8.6 20.2 6.3 24.6l4.6-1.9z" fill="#ffffff" />
-      {/* message core */}
-      <circle cx="13" cy="16" r="2.4" fill="#f5b83d" />
-      {/* reach arcs */}
-      <path d="M20.66 9.57a10 10 0 0 1 0 12.86" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
-      <path d="M23.72 7a14 14 0 0 1 0 18" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round" />
+
+      {tile ? (
+        <>
+          <rect width="32" height="32" rx="9.5" fill="#0B141A" />
+          <g transform="translate(16 16) scale(1.1) translate(-16 -15.75)">
+            <path d={BUBBLE} fill="#25D366" />
+            <g stroke="#0B0F0D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              {arrow}
+            </g>
+          </g>
+        </>
+      ) : mono ? (
+        <path d={BUBBLE} fill="currentColor" mask={`url(#${id}-m)`} />
+      ) : (
+        <>
+          <path d={BUBBLE} fill="#25D366" />
+          <g stroke="#0B0F0D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            {arrow}
+          </g>
+        </>
+      )}
     </svg>
   )
 }
 
+/** Lowercase "nudge" in Geist 600, tight tracking. `height` is the line box; font-size follows it. */
+export function Wordmark({ height = 24, className, title }: { height?: number; className?: string; title?: string }) {
+  return (
+    <span
+      className={cn('inline-block shrink-0 leading-none font-semibold whitespace-nowrap', className)}
+      style={{ fontSize: Math.round(height * 0.92), letterSpacing: '-0.05em' }}
+      role={title ? 'img' : undefined}
+      aria-label={title}
+      aria-hidden={title ? undefined : true}
+    >
+      nudge
+    </span>
+  )
+}
+
 export type LogoProps = {
-  /** 'full' = mark + wordmark, 'mark' = icon only, 'wordmark' = text only */
-  variant?: 'full' | 'mark' | 'wordmark'
+  /** 'full' = mark + wordmark, 'mark' = icon only, 'wordmark' = text only, 'stacked' = mark above wordmark */
+  variant?: 'full' | 'mark' | 'wordmark' | 'stacked'
   /** mark size in px (wordmark scales with it), default 28 */
   size?: number
   className?: string
-  /** hide "Reach" (e.g. in very tight spaces) */
+  /** icon-only in very tight spaces (same as variant="mark") */
   compact?: boolean
+  /** mark colour treatment, see LogoMark */
+  tone?: LogoTone
+  animated?: boolean
 }
 
 /**
  * Brand logo. Use `variant="mark"` in the collapsed sidebar / favicon-sized spots.
  *
- * @example <Logo /> · <Logo variant="mark" size={24} /> · <Logo size={36} />
+ * @example <Logo /> · <Logo variant="mark" size={24} /> · <Logo variant="stacked" size={48} />
  */
-export function Logo({ variant = 'full', size = 28, className, compact = false }: LogoProps) {
-  const fontSize = Math.round(size * 0.6)
-  const wordmark = (
-    <span
-      className="inline-flex items-baseline gap-[0.28em] leading-none font-semibold tracking-[-0.02em] whitespace-nowrap text-foreground"
-      style={{ fontSize }}
-    >
-      Kynzora
-      {!compact && <span className="font-medium text-primary">Reach</span>}
-    </span>
-  )
-  if (variant === 'mark') return <LogoMark size={size} className={className} title="Kynzora Reach" />
-  if (variant === 'wordmark')
+export function Logo({ variant = 'full', size = 28, className, compact = false, tone = 'brand', animated = false }: LogoProps) {
+  const v = compact && variant === 'full' ? 'mark' : variant
+  const wordHeight = Math.round(size * 0.86)
+
+  if (v === 'mark') return <LogoMark size={size} className={className} title="Nudge" tone={tone} animated={animated} />
+  if (v === 'wordmark') return <Wordmark height={wordHeight} className={cn('text-foreground', className)} title="Nudge" />
+  if (v === 'stacked')
     return (
-      <span className={cn('inline-flex', className)} aria-label="Kynzora Reach">
-        {wordmark}
+      <span className={cn('inline-flex flex-col items-center gap-[0.35em]', className)} role="img" aria-label="Nudge" style={{ fontSize: size }}>
+        <LogoMark size={size} tone={tone} animated={animated} />
+        <Wordmark height={Math.round(size * 0.6)} className="text-foreground" />
       </span>
     )
   return (
-    <span className={cn('inline-flex items-center gap-2.5', className)} aria-label="Kynzora Reach">
-      <LogoMark size={size} />
-      {wordmark}
+    <span className={cn('inline-flex items-center gap-2.5', className)} role="img" aria-label="Nudge">
+      <LogoMark size={size} tone={tone} animated={animated} />
+      <Wordmark height={wordHeight} className="text-foreground" />
     </span>
   )
 }

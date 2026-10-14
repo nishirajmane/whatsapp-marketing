@@ -159,7 +159,7 @@ export function ContactDetailSheet({ contactId, onOpenChange, onEdit }: Props) {
                   <CopyButton value={`+${c.phone}`} variant="ghost" size="icon-sm" toastMessage="Phone number copied" />
                 </p>
                 {c.email ? (
-                  <a href={`mailto:${c.email}`} className="block truncate text-sm text-primary hover:underline">
+                  <a href={`mailto:${c.email}`} className="block truncate text-sm text-primary-ink hover:underline">
                     {c.email}
                   </a>
                 ) : null}
@@ -258,7 +258,7 @@ export function ContactDetailSheet({ contactId, onOpenChange, onEdit }: Props) {
                     {messages.data.map((m) => (
                       <li key={m.id} className="flex items-start gap-2.5 rounded-lg border bg-background/60 px-3 py-2">
                         {m.direction === 'inbound' ? (
-                          <ArrowDownLeft className="mt-0.5 size-4 shrink-0 text-primary" aria-label="Received" />
+                          <ArrowDownLeft className="mt-0.5 size-4 shrink-0 text-primary-ink" aria-label="Received" />
                         ) : (
                           <ArrowUpRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-label="Sent" />
                         )}
@@ -287,7 +287,7 @@ export function ContactDetailSheet({ contactId, onOpenChange, onEdit }: Props) {
                       <li key={r.id} className="flex items-center gap-3 px-3 py-2.5">
                         <div className="min-w-0 flex-1">
                           {r.campaign ? (
-                            <Link to={`/campaigns/${r.campaign.id}`} className="block truncate text-sm font-medium hover:text-primary hover:underline">
+                            <Link to={`/campaigns/${r.campaign.id}`} className="block truncate text-sm font-medium hover:text-primary-ink hover:underline">
                               {r.campaign.name}
                             </Link>
                           ) : (

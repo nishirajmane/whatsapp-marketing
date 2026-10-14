@@ -1,4 +1,4 @@
-# Kynzora Reach API
+# Nudge API
 
 Hono + TypeScript backend: authenticated REST API for Meta-touching operations, the WhatsApp webhook
 receiver, and the in-process campaign worker. Contract: `docs/PLAN.md` §5. Schema: `supabase/migrations/0001_init.sql`.

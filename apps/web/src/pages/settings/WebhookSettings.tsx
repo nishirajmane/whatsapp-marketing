@@ -86,12 +86,12 @@ export function WebhookSettings() {
         </div>
       </SettingsSection>
 
-      <aside className="rounded-xl border bg-gradient-to-b from-primary/5 to-transparent p-5 sm:p-6">
+      <aside className="rounded-xl border bg-muted/40 p-5 sm:p-6">
         <h3 className="text-sm font-semibold tracking-tight">Configure in Meta</h3>
-        <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm text-muted-foreground marker:font-numeric marker:text-primary">
+        <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm text-muted-foreground marker:font-numeric marker:text-primary-ink">
           <li>
             Open your app in{' '}
-            <a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline-offset-4 hover:underline">
+            <a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener noreferrer" className="font-medium text-primary-ink underline-offset-4 hover:underline">
               Meta for Developers
             </a>
             .

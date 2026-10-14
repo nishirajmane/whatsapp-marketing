@@ -65,7 +65,7 @@ export function WizardStepper({
                   className={cn(
                     'relative flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold transition-colors',
                     isCurrent && 'border-primary bg-primary text-primary-foreground shadow-sm shadow-primary/30',
-                    isDone && 'border-primary/30 bg-primary/10 text-primary',
+                    isDone && 'border-primary/30 bg-muted text-primary-ink',
                     !isCurrent && !isDone && 'bg-background text-muted-foreground',
                   )}
                 >

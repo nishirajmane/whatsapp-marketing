@@ -44,7 +44,7 @@ export function TestSendCard({ ensureSaved, disabledReason }: { ensureSaved: () 
   return (
     <section className="rounded-xl border bg-card p-5 shadow-xs">
       <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold">
-        <FlaskConical className="size-4 text-primary" aria-hidden /> Send a test
+        <FlaskConical className="size-4 text-primary-ink" aria-hidden /> Send a test
       </h3>
       <p className="mb-3 text-xs text-muted-foreground">Preview the real message on your own phone. Tests don’t count toward campaign stats.</p>
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-2">

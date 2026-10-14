@@ -64,7 +64,7 @@ export default function ResetPasswordPage() {
   })
 
   const back = (
-    <Link to="/login" className="font-medium text-primary underline-offset-4 hover:underline">
+    <Link to="/login" className="font-medium text-primary-ink underline-offset-4 hover:underline">
       Back to sign in
     </Link>
   )

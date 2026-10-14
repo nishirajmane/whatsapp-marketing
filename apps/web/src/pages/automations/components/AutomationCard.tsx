@@ -42,7 +42,7 @@ export function AutomationCard({ automation: a, onEdit, onDuplicate, onDelete, o
         <span
           className={cn(
             'flex size-10 shrink-0 items-center justify-center rounded-xl',
-            a.is_active ? (welcome ? 'bg-highlight/20 text-highlight-foreground dark:text-highlight' : 'bg-primary/10 text-primary') : 'bg-muted text-muted-foreground',
+            a.is_active ? (welcome ? 'bg-highlight/20 text-highlight-foreground dark:text-highlight' : 'bg-muted text-primary-ink') : 'bg-muted text-muted-foreground',
           )}
         >
           <TriggerIcon className="size-5" aria-hidden />
@@ -126,7 +126,7 @@ export function AutomationCard({ automation: a, onEdit, onDuplicate, onDelete, o
         <span className="ml-auto font-numeric" title="Priority — higher runs first">
           P{a.priority}
         </span>
-        <span className={cn('inline-flex items-center gap-1 font-medium', a.is_active ? 'text-primary' : 'text-muted-foreground')}>
+        <span className={cn('inline-flex items-center gap-1 font-medium', a.is_active ? 'text-primary-ink' : 'text-muted-foreground')}>
           <span className={cn('size-1.5 rounded-full', a.is_active ? 'bg-primary' : 'bg-muted-foreground/50')} aria-hidden />
           {a.is_active ? 'Active' : 'Paused'}
         </span>

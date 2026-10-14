@@ -63,7 +63,7 @@ function HowItWorks() {
       <ol className="mt-4 space-y-3.5">
         {steps.map((s) => (
           <li key={s.n} className="flex gap-3">
-            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 font-numeric text-xs font-semibold text-primary">{s.n}</span>
+            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-muted font-numeric text-xs font-semibold text-primary-ink">{s.n}</span>
             <div className="space-y-0.5">
               <p className="text-sm font-medium">{s.title}</p>
               <p className="text-xs text-muted-foreground">{s.body}</p>
@@ -195,12 +195,12 @@ export default function AutomationsPage() {
               onClick={() => openNew(s.draft)}
               className="group flex flex-col gap-2 rounded-xl border bg-background p-4 text-left shadow-xs transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
             >
-              <span className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <span className="flex size-9 items-center justify-center rounded-lg bg-muted text-primary-ink">
                 <s.icon className="size-4" aria-hidden />
               </span>
               <span className="text-sm font-semibold">{s.title}</span>
               <span className="text-xs text-muted-foreground">{s.description}</span>
-              <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary">
+              <span className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-primary-ink">
                 Use this <ArrowRight className="size-3 transition-transform group-hover:translate-x-0.5" aria-hidden />
               </span>
             </button>

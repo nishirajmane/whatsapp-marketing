@@ -195,7 +195,7 @@ export function StepReview({
             htmlFor="optin-confirm"
             className={cn(
               'mt-4 flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 transition-colors',
-              confirmed ? 'border-primary/40 bg-primary/5' : 'border-dashed hover:bg-accent/40',
+              confirmed ? 'border-primary/40 bg-muted' : 'border-dashed hover:bg-accent/40',
             )}
           >
             <Checkbox id="optin-confirm" checked={confirmed} onCheckedChange={(v) => onConfirmedChange(v === true)} className="mt-0.5" />

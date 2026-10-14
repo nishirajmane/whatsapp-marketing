@@ -31,7 +31,7 @@ export type StatCardProps = {
 }
 
 const TONES: Record<NonNullable<StatCardProps['tone']>, string> = {
-  primary: 'bg-primary/10 text-primary',
+  primary: 'bg-muted text-primary-ink',
   success: 'bg-success/12 text-success',
   warning: 'bg-warning/12 text-warning',
   info: 'bg-info/12 text-info',

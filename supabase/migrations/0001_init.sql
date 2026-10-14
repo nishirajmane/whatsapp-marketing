@@ -1,4 +1,4 @@
--- Kynzora Reach — initial schema
+-- Nudge — initial schema
 -- Phone numbers: digits only, international, no '+' (Meta wa_id format).
 
 create extension if not exists pgcrypto;

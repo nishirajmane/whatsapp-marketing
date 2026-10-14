@@ -19,7 +19,7 @@ export function ConfigErrorScreen() {
           <div className="min-w-0">
             <h1 className="text-lg font-semibold tracking-tight">Configuration required</h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              This build of Kynzora Reach is missing environment variables, so it can’t connect to its backend.
+              This build of Nudge is missing a few environment variables, so it can’t reach its backend yet.
             </p>
           </div>
         </div>

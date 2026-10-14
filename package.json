@@ -1,5 +1,5 @@
 {
-  "name": "kynzora-reach",
+  "name": "nudge",
   "private": true,
   "version": "1.0.0",
   "workspaces": ["apps/*"],

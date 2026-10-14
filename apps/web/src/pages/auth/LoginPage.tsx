@@ -50,11 +50,11 @@ export default function LoginPage() {
     <AuthLayout
       pageTitle="Sign in"
       title="Welcome back"
-      description="Sign in to manage your WhatsApp campaigns and conversations."
+      description="Sign in and pick up where your campaigns left off."
       footer={
         <>
-          New to Kynzora Reach?{' '}
-          <Link to="/signup" className="font-medium text-primary underline-offset-4 hover:underline">
+          New to Nudge?{' '}
+          <Link to="/signup" className="font-medium text-primary-ink underline-offset-4 hover:underline">
             Create an account
           </Link>
         </>
@@ -75,7 +75,7 @@ export default function LoginPage() {
           <Field data-invalid={!!errors.password}>
             <div className="flex items-center justify-between">
               <FieldLabel htmlFor="password">Password</FieldLabel>
-              <Link to="/forgot-password" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+              <Link to="/forgot-password" className="text-sm font-medium text-primary-ink underline-offset-4 hover:underline">
                 Forgot password?
               </Link>
             </div>

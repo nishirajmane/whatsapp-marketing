@@ -1,4 +1,4 @@
-# Kynzora Reach — WhatsApp Marketing Platform
+# Nudge — WhatsApp Marketing Platform
 
 Production WhatsApp marketing tool built on Meta's **WhatsApp Business Platform (Cloud API)**.
 Live at **https://whatsapp.kynzora.co** (web) and **https://whatsapp-api.kynzora.co** (API).
@@ -117,7 +117,7 @@ META_WHATSAPP_WABA_ID=                   (optional)
 
 ## 8. Design system
 
-Brand: **Kynzora Reach**. Calm, premium, data-dense SaaS. Emerald primary (WhatsApp-adjacent, not WhatsApp-clone), warm amber accent, slightly green-tinted neutrals, Geist (UI) + Geist Mono (numbers). Light + dark themes. Desktop: collapsible sidebar. Mobile: bottom tab bar + sheet menu, full-screen thread view in inbox. Subtle motion via animate-ui; animated lucide icons in navigation. WCAG AA contrast, visible focus rings, 44px touch targets.
+Brand: **Nudge** — “The right message, right on time.” Friendly, action-driven, modern, sleek. Solid WhatsApp-green primary #25D366 (near-black text on green, `text-primary-ink` #0A7A43 for green text), white / soft-gray #F5F5F3 neutrals, near-black ink #0B0F0D, dark surfaces #0B141A / #111B21, no green tints or glows. Lowercase `nudge` wordmark (Geist 600, -0.05em) + green chat-bubble-with-arrow mark. Geist (UI) + Geist Mono (numbers). Light + dark themes. Desktop: collapsible sidebar. Mobile: bottom tab bar + sheet menu, full-screen thread view in inbox. Subtle motion via animate-ui; animated lucide icons in navigation. WCAG AA contrast, visible focus rings, 44px touch targets.
 
 ## 9. Compliance guardrails built in
 

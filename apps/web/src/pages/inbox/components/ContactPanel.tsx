@@ -179,7 +179,7 @@ function EditableIdentity({ contact }: { contact: ContactWithTags }) {
         <CopyButton value={`+${contact.phone}`} variant="ghost" size="icon-sm" toastMessage="Phone number copied" aria-label="Copy phone number" />
       </p>
       {contact.email ? (
-        <a href={`mailto:${contact.email}`} className="max-w-full truncate text-sm text-primary hover:underline">
+        <a href={`mailto:${contact.email}`} className="max-w-full truncate text-sm text-primary-ink hover:underline">
           {contact.email}
         </a>
       ) : null}
@@ -276,7 +276,7 @@ export function ContactPanel({ contactId, className }: { contactId: string; clas
           <span
             className={cn(
               'inline-flex h-5 items-center gap-1 rounded-full px-1.5 text-[11px] font-medium ring-1 ring-inset',
-              windowOpen ? 'bg-primary/10 text-primary ring-primary/25' : 'bg-muted text-muted-foreground ring-border',
+              windowOpen ? 'bg-muted text-primary-ink ring-primary/25' : 'bg-muted text-muted-foreground ring-border',
             )}
           >
             <Clock className="size-3" aria-hidden />

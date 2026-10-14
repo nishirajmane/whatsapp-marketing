@@ -204,12 +204,12 @@ function Builder() {
                             htmlFor={`cat-${c}`}
                             className={cn(
                               'relative flex cursor-pointer flex-col gap-1.5 rounded-lg border p-3 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50',
-                              active ? 'border-primary/50 bg-primary/5' : 'hover:bg-accent/50',
+                              active ? 'border-primary/50 bg-muted' : 'hover:bg-accent/50',
                             )}
                           >
                             <span className="flex items-center justify-between gap-2">
                               <span className="flex items-center gap-2 text-sm font-medium">
-                                <Icon className={cn('size-4', active ? 'text-primary' : 'text-muted-foreground')} aria-hidden />
+                                <Icon className={cn('size-4', active ? 'text-primary-ink' : 'text-muted-foreground')} aria-hidden />
                                 {CATEGORY_INFO[c].label}
                               </span>
                               <RadioGroupItem id={`cat-${c}`} value={c} />
@@ -288,7 +288,7 @@ function Builder() {
                               onClick={() => !o.soon && field.onChange(o.value)}
                               className={cn(
                                 'flex min-h-11 w-full flex-col items-center justify-center gap-1 rounded-lg border px-2 py-2 text-xs font-medium transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                                active ? 'border-primary/50 bg-primary/5 text-primary' : 'hover:bg-accent/50',
+                                active ? 'border-primary/50 bg-muted text-primary-ink' : 'hover:bg-accent/50',
                                 o.soon && 'cursor-not-allowed opacity-55 hover:bg-transparent',
                               )}
                             >

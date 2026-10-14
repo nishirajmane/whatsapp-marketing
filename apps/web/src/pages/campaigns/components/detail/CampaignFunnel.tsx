@@ -22,7 +22,7 @@ export function CampaignFunnel({ campaign }: { campaign: Campaign }) {
   const hasBase = total > 0
   const stages = [
     { key: 'recipients', label: 'Recipients', value: total, icon: Users, color: 'bg-muted-foreground/40', tone: 'text-foreground' },
-    { key: 'sent', label: 'Sent', value: campaign.sent_count, icon: Send, color: 'bg-chart-1', tone: 'text-primary' },
+    { key: 'sent', label: 'Sent', value: campaign.sent_count, icon: Send, color: 'bg-chart-1', tone: 'text-primary-ink' },
     { key: 'delivered', label: 'Delivered', value: campaign.delivered_count, icon: CheckCheck, color: 'bg-chart-2', tone: 'text-info' },
     { key: 'read', label: 'Read', value: campaign.read_count, icon: Eye, color: 'bg-chart-4', tone: 'text-chart-4' },
     { key: 'replied', label: 'Replied', value: campaign.replied_count, icon: MessageSquareReply, color: 'bg-chart-3', tone: 'text-highlight-foreground dark:text-highlight' },
@@ -35,7 +35,7 @@ export function CampaignFunnel({ campaign }: { campaign: Campaign }) {
   return (
     <section className="flex flex-col gap-4" aria-label="Delivery funnel">
       {sending ? (
-        <div className="relative overflow-hidden rounded-xl border border-primary/25 bg-primary/5 p-4 sm:p-5" role="status" aria-live="polite">
+        <div className="relative overflow-hidden rounded-xl border border-primary/25 bg-muted p-4 sm:p-5" role="status" aria-live="polite">
           <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
             <p className="flex items-center gap-2 text-sm font-medium">
               <span className="relative flex size-2.5">

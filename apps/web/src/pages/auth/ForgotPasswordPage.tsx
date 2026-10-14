@@ -38,7 +38,7 @@ export default function ForgotPasswordPage() {
   })
 
   const back = (
-    <Link to="/login" className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline">
+    <Link to="/login" className="inline-flex items-center gap-1 font-medium text-primary-ink underline-offset-4 hover:underline">
       <ArrowLeft className="size-3.5" /> Back to sign in
     </Link>
   )
@@ -47,7 +47,7 @@ export default function ForgotPasswordPage() {
     return (
       <AuthLayout pageTitle="Check your email" title="Check your email" description="Follow the link to choose a new password." footer={back}>
         <div className="rounded-xl border bg-card p-5 text-center shadow-xs">
-          <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+          <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-muted text-primary-ink">
             <MailCheck className="size-6" aria-hidden />
           </span>
           <p className="mt-4 text-sm text-muted-foreground">

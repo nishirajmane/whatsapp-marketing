@@ -16,12 +16,12 @@ export type AuthLayoutProps = {
   pageTitle: string
 }
 
-const POINTS = ['Official WhatsApp Business Platform', 'Campaigns, inbox & automations in one place', 'Built-in opt-out & 24h-window compliance']
+const POINTS = ['Official WhatsApp Business Platform', 'Campaigns, inbox & automations in one place', 'Opt-outs and the 24h window, handled for you']
 
 /** Split-screen auth layout: form on the left, animated brand panel on the right (stacks on mobile). */
 export function AuthLayout({ title, description, children, footer, pageTitle }: AuthLayoutProps) {
   useEffect(() => {
-    document.title = `${pageTitle} · Kynzora Reach`
+    document.title = `${pageTitle} · Nudge`
   }, [pageTitle])
 
   return (
@@ -29,7 +29,7 @@ export function AuthLayout({ title, description, children, footer, pageTitle }: 
       {/* form column */}
       <div className="relative flex flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8 sm:px-10">
         <div className="flex items-center justify-between">
-          <Link to="/login" className="rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none" aria-label="Kynzora Reach">
+          <Link to="/login" className="rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none" aria-label="Nudge">
             <Logo size={30} />
           </Link>
           <ThemeToggle />
@@ -47,30 +47,29 @@ export function AuthLayout({ title, description, children, footer, pageTitle }: 
         </main>
 
         <p className="flex items-center justify-center gap-1.5 text-center text-xs text-muted-foreground lg:justify-start">
-          <ShieldCheck className="size-3.5 text-primary" aria-hidden />
-          Secured by Supabase Auth · © {new Date().getFullYear()} Kynzora
+          <ShieldCheck className="size-3.5 text-primary-ink" aria-hidden />
+          Secured by Supabase Auth · © {new Date().getFullYear()} Nudge
         </p>
       </div>
 
-      {/* brand column */}
-      <aside className="relative overflow-hidden bg-[oklch(0.22_0.045_168)] text-white lg:m-3 lg:rounded-3xl">
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,oklch(0.55_0.14_163/0.55),transparent_55%),radial-gradient(ellipse_at_bottom_left,oklch(0.75_0.15_75/0.25),transparent_50%)]" />
+      {/* brand column — always dark (#0B141A) with solid green accents */}
+      <aside className="relative isolate overflow-hidden bg-[#0B141A] text-white lg:m-3 lg:rounded-3xl lg:ring-1 lg:ring-white/10">
         <div
           aria-hidden
-          className="absolute inset-0 opacity-[0.18] [background-image:radial-gradient(oklch(1_0_0/0.35)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_85%)]"
+          className="absolute inset-0 -z-10 opacity-[0.14] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_80%)]"
         />
         <div className="relative flex h-full flex-col justify-between gap-10 px-6 py-10 sm:px-12 lg:px-14 lg:py-14">
           <div className="max-w-md space-y-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-emerald-200 ring-1 ring-white/15">
-              <span className="size-1.5 rounded-full bg-amber-300" /> WhatsApp marketing, done right
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/90 ring-1 ring-white/15">
+              <span className="size-1.5 rounded-full bg-[#25D366]" /> WhatsApp marketing, done right
             </span>
-            <h2 className="text-2xl leading-tight font-semibold tracking-tight text-balance sm:text-3xl xl:text-[2.1rem]">
-              Reach every customer where they already are.
+            <h2 className="text-3xl leading-[1.1] font-semibold tracking-tight text-balance sm:text-4xl xl:text-[2.6rem]">
+              The right message, <span className="text-[#25D366]">right on time.</span>
             </h2>
             <ul className="hidden space-y-2 text-sm text-white/75 sm:block">
               {POINTS.map((p) => (
                 <li key={p} className="flex items-center gap-2">
-                  <CheckCircle2 className="size-4 shrink-0 text-emerald-300" aria-hidden /> {p}
+                  <CheckCircle2 className="size-4 shrink-0 text-[#25D366]" aria-hidden /> {p}
                 </li>
               ))}
             </ul>

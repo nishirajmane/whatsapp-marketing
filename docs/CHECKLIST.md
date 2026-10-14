@@ -1,5 +1,7 @@
 # Build & Deploy Checklist (resume point)
 
+> **Rebrand note:** the product is now **Nudge** (formerly “Kynzora Reach”). These infrastructure names are intentionally unchanged because they identify real, already-provisioned resources or the owner’s own business: domains `whatsapp.kynzora.co` / `whatsapp-api.kynzora.co`, Render service `kynzora-reach-api` (+ onrender URL), Cloudflare Pages project `kynzora-reach`, Supabase project `kynzora-whatsapp`, Meta templates named `kynzora_*`, and the WABA display name “Kynzora”. The web app migrates the old `kynzora-theme` / `kynzora-reach-auth` localStorage keys to `nudge-theme` / `nudge-auth` on first load.
+
 Legend: [x] done · [ ] todo · [~] in progress · [!] blocked (see note)
 
 ## 0. Planning

@@ -45,7 +45,7 @@ function Stepper({ step }: { step: Step }) {
             className={cn(
               'flex size-6 shrink-0 items-center justify-center rounded-full font-numeric text-[11px] font-semibold ring-1 ring-inset',
               i < idx && 'bg-primary text-primary-foreground ring-primary',
-              i === idx && 'bg-primary/10 text-primary ring-primary/40',
+              i === idx && 'bg-muted text-primary-ink ring-primary/40',
               i > idx && 'text-muted-foreground ring-border',
             )}
           >

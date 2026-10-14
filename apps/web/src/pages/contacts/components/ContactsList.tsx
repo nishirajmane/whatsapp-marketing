@@ -259,7 +259,7 @@ export function ContactsList(props: Props) {
                   onKeyDown={(e) => onRowKey(e, () => onOpen(r.id))}
                   className={cn(
                     'flex items-start gap-3 rounded-xl border bg-card p-3 shadow-xs transition-colors focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none active:bg-accent/60',
-                    isSel && 'border-primary/40 bg-primary/5',
+                    isSel && 'border-primary/40 bg-muted',
                   )}
                 >
                   <div onClick={stop} className="-m-2 flex p-2">

@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Nudge — WhatsApp marketing that gets replies</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FFFFFF; --soft:#F5F5F3; --line:rgba(11,15,13,.09); --line-2:rgba(11,15,13,.16);
+  --text:#0B0F0D; --muted:#5B615E; --dim:#8A908D; --faint:#A3A9A5;
+  --green:#25D366; --green-h:#1FBF5B; --green-text:#0A7A43; --dark:#0B141A; --dark-2:#111B21;
+  --sans:'Geist',system-ui,sans-serif; --mono:'Geist Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+@property --n{syntax:'<integer>';initial-value:0;inherits:false}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1200px;margin:0 auto;padding:0 32px}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{margin:0;font-weight:500;letter-spacing:-0.045em;line-height:1.02}
+
+/* buttons */
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;height:50px;padding:0 24px;border-radius:12px;font-weight:500;font-size:15px;border:1px solid transparent;transition:transform .35s var(--ease),background .25s,border-color .25s,box-shadow .35s;white-space:nowrap}
+.btn svg{transition:transform .35s var(--ease)}
+.btn:hover svg{transform:translateX(4px)}
+.btn-primary{background:var(--green);color:var(--text);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 12px 28px -12px rgba(37,211,102,.7)}
+.btn-primary::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease)}
+.btn-primary:hover::before{transform:translateX(120%)}
+.btn-primary:hover{background:var(--green-h);transform:translateY(-2px)}
+.btn-ghost{background:#fff;border-color:var(--line-2);color:var(--text)}
+.btn-ghost:hover{border-color:var(--text);transform:translateY(-2px)}
+.btn-ghost-d{background:transparent;border-color:rgba(255,255,255,.28);color:#fff}
+.btn-ghost-d:hover{background:rgba(255,255,255,.1);transform:translateY(-2px)}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 10px;border:1px solid var(--line-2);border-radius:999px;font-size:13px;color:var(--muted);background:#fff}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2.4s infinite}
+
+/* nav */
+.nav-shell{position:relative;z-index:5;padding-top:18px;animation:fadein .8s var(--ease) both}
+.nav{display:flex;align-items:center;justify-content:space-between;height:60px;padding:0 10px 0 18px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);box-shadow:0 8px 30px -18px rgba(11,15,13,.2)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:21px;letter-spacing:-0.05em}
+.nav-links{display:flex;gap:2px}
+.nav-links a{position:relative;padding:8px 14px;border-radius:10px;font-size:14px;color:var(--muted);transition:color .2s}
+.nav-links a::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:1px;background:var(--text);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
+.nav-links a:hover{color:var(--text)}.nav-links a:hover::after{transform:scaleX(1)}
+
+/* hero */
+.hero{position:relative;padding:56px 0 0;text-align:center}
+.hero h1{font-size:clamp(46px,7.8vw,108px);max-width:1040px;margin:28px auto 0;letter-spacing:-0.055em}
+.line{display:block;overflow:hidden;padding:.06em 0 .12em;margin:-.06em 0 -.12em}
+.line>span{display:block;transform:translateY(112%);animation:lineup 1.1s var(--ease) forwards}
+.line:nth-child(1)>span{animation-delay:.15s}.line:nth-child(2)>span{animation-delay:.3s}
+.hero h1 em{font-style:normal;color:var(--green-text)}
+.lead{font-size:clamp(17px,1.5vw,20px);line-height:1.6;color:var(--muted);max-width:620px;margin:28px auto 0}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:38px}
+.fine{margin-top:22px;font-size:13px;color:var(--dim)}
+.up{animation:fadeup 1s var(--ease) both}
+.d1{animation-delay:.05s}.d2{animation-delay:.5s}.d3{animation-delay:.65s}.d4{animation-delay:.8s}
+
+/* product shot */
+.shot{position:relative;margin:48px auto 0;max-width:1120px;perspective:1800px;animation:fadeup 1.4s var(--ease) .9s both}
+.app{display:grid;grid-template-columns:200px 1fr;border:1px solid var(--line-2);border-radius:20px;background:#fff;overflow:hidden;text-align:left;transform:rotateX(9deg);transform-origin:50% 0;box-shadow:0 70px 120px -40px rgba(11,15,13,.32),0 0 0 1px rgba(255,255,255,.6) inset;-webkit-mask-image:linear-gradient(180deg,#000 74%,transparent 100%);mask-image:linear-gradient(180deg,#000 74%,transparent 100%)}
+.side{border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:3px;background:var(--soft)}
+.side .item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;font-size:13px;color:var(--muted)}
+.side .item.on{background:#fff;color:var(--text);box-shadow:0 1px 2px rgba(11,15,13,.08),0 0 0 1px var(--line)}
+.side .badge{margin-left:auto;font-size:11px;background:var(--green);color:var(--text);padding:1px 7px;border-radius:99px;font-weight:600}
+.main{padding:22px 24px 56px;display:grid;gap:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.kpi b{display:block;font-size:28px;font-weight:500;letter-spacing:-0.045em;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi small{font-size:12px;color:var(--green-text);font-weight:500}
+.cnt{counter-reset:n var(--n)}.cnt::after{content:counter(n)}
+.c24{animation:c24 2s var(--ease) 1.2s both}.c97{animation:c97 2s var(--ease) 1.3s both}.c68{animation:c68 2s var(--ease) 1.4s both}.c3{animation:c3 2s var(--ease) 1.5s both}
+.panel{border:1px solid var(--line);border-radius:14px;background:#fff;padding:16px}
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
+.draw{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 2.4s var(--ease) 1.4s forwards}
+.camp{display:grid;gap:14px;margin-top:14px}
+.camp div{display:grid;gap:7px;font-size:13px}
+.camp span.t{height:4px;border-radius:4px;background:rgba(11,15,13,.08);overflow:hidden}
+.camp span.t i{display:block;height:100%;background:var(--green);border-radius:4px;transform-origin:left;animation:grow 1.8s var(--ease) 1.6s both}
+.chatcard{position:absolute;right:-28px;bottom:70px;width:310px;border:1px solid var(--line-2);border-radius:18px;background:#fff;padding:14px;text-align:left;box-shadow:0 40px 70px -24px rgba(11,15,13,.35);animation:floaty 7s ease-in-out infinite}
+.chatwall{margin-top:10px;border-radius:12px;background:#EFEAE2;padding:10px;display:grid;gap:8px;min-height:132px;align-content:start}
+.bub{padding:8px 11px;border-radius:10px;font-size:13px;line-height:1.45;max-width:90%;opacity:0;box-shadow:0 1px 0 rgba(11,15,13,.1)}
+.bub.in{background:#fff;border-top-left-radius:3px}
+.bub.out{background:#D9FDD3;margin-left:auto;border-top-right-radius:3px}
+.m1{animation:m1 14s infinite}.m2{animation:m2 14s infinite}.m3{animation:m3 14s infinite}
+.typing{display:inline-flex;gap:4px;padding:11px 12px;opacity:0;animation:typing 14s infinite}
+.typing i{width:5px;height:5px;border-radius:50%;background:#8A908D;animation:bounce 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.tick{display:inline-flex;margin-left:6px;vertical-align:-2px}
+
+/* strip */
+.strip{margin-top:56px;border-block:1px solid var(--line);padding:26px 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.strip-in{display:flex;gap:56px;width:max-content;animation:slide 44s linear infinite}
+.strip:hover .strip-in{animation-play-state:paused}
+.strip-in span{display:inline-flex;align-items:center;gap:56px;font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.strip-in span::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--green)}
+
+/* features */
+.band{background:var(--soft);margin-top:96px;padding:110px 0}
+.sec h2,.band h2,.dark h2{font-size:clamp(38px,5vw,68px);max-width:760px;margin-top:18px}
+.sub{font-size:18px;line-height:1.6;color:var(--muted);max-width:520px;margin:22px 0 0}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:14px;margin-top:64px}
+.card{grid-column:span 4;border:1px solid var(--line);border-radius:22px;background:#fff;padding:28px;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden;min-height:360px;transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .3s}
+.card::after{content:"";position:absolute;left:28px;top:0;height:2px;width:0;background:var(--green);transition:width .6s var(--ease)}
+.card:hover{transform:translateY(-6px);box-shadow:0 30px 60px -30px rgba(11,15,13,.3);border-color:var(--line-2)}
+.card:hover::after{width:72px}
+.card.w7{grid-column:span 7}.card.w5{grid-column:span 5}.card.w12{grid-column:span 12;min-height:0}
+.card h3{font-size:26px;letter-spacing:-0.04em;max-width:340px}
+.card p{margin:0;font-size:15px;line-height:1.6;color:var(--muted);max-width:380px}
+.ic{width:38px;height:38px;border-radius:10px;border:1px solid var(--line-2);display:grid;place-items:center;background:#fff;margin-bottom:6px;transition:background .3s,border-color .3s}
+.card:hover .ic{background:var(--green);border-color:var(--green)}
+.ui{margin-top:auto;border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:14px;font-size:13px}
+.steps-row{display:flex;gap:6px;flex-wrap:wrap}
+.chipx{padding:6px 11px;border-radius:99px;border:1px solid var(--line-2);font-size:12px;color:var(--muted);background:#fff}
+.chipx.on{background:var(--text);border-color:var(--text);color:#fff}
+.chipx.ok{border-color:var(--green);color:var(--green-text);font-weight:500}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .r{margin-left:auto;color:var(--muted);font-family:var(--mono);font-size:12px}
+.avatar{width:26px;height:26px;border-radius:50%;background:var(--text);display:grid;place-items:center;font-size:11px;font-weight:600;color:#fff;flex:none}
+.node{padding:10px 12px;border:1px solid var(--line-2);border-radius:10px;background:#fff;font-size:13px;display:flex;gap:8px;align-items:center}
+.wire{width:1px;height:18px;background:var(--line-2);margin-left:22px;position:relative;overflow:hidden}
+.wire::after{content:"";position:absolute;left:0;top:-100%;width:1px;height:100%;background:var(--green);animation:flow 2s linear infinite}
+.var{font-family:var(--mono);font-size:12px;padding:1px 6px;border-radius:6px;background:#fff;border:1px solid var(--line-2);color:var(--green-text)}
+.funnel{display:grid;gap:15px}
+.f-row{display:grid;grid-template-columns:100px 1fr 150px;gap:16px;align-items:center;font-size:13px;color:var(--muted)}
+.f-row .track{height:8px;border-radius:99px;background:rgba(11,15,13,.08);overflow:hidden}
+.f-row .track i{display:block;height:100%;border-radius:99px;background:var(--green);transform-origin:left}
+.f-row b{font-family:var(--mono);font-weight:500;color:var(--text);text-align:right;font-size:12px}
+
+/* dark how */
+.dark{background:var(--dark);color:#fff;padding:150px 0;border-radius:40px;margin:0 16px}
+.dark .mono{color:rgba(255,255,255,.55)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);margin-top:80px;border-top:1px solid rgba(255,255,255,.16)}
+.step{padding:34px 32px 0 0;border-right:1px solid rgba(255,255,255,.12);margin-right:32px;position:relative}
+.step:last-child{border-right:0;margin-right:0}
+.step::before{content:"";position:absolute;left:0;top:-1px;height:1px;width:100%;background:var(--green);transform:scaleX(0);transform-origin:left}
+.step .n{font-family:var(--mono);font-size:13px;color:var(--green);letter-spacing:.1em}
+.step h3{font-size:30px;margin:52px 0 12px;letter-spacing:-0.045em}
+.step p{margin:0;font-size:16px;line-height:1.6;color:rgba(255,255,255,.66);max-width:320px}
+
+/* manifesto */
+.manifesto{padding:190px 0 0}
+.manifesto h2{font-size:clamp(34px,5.4vw,78px);line-height:1.08;max-width:1060px;letter-spacing:-0.045em}
+.w{color:var(--faint)}
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:90px}
+.trust div{border-top:1px solid var(--line-2);padding-top:18px;font-size:14px;line-height:1.55;color:var(--muted)}
+.trust strong{display:block;color:var(--text);font-weight:500;font-size:16px;margin-bottom:6px}
+
+/* faq */
+.sec{padding:170px 0 0}
+.faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:64px}
+details{border-top:1px solid var(--line-2);padding:24px 0}
+details:last-child{border-bottom:1px solid var(--line-2)}
+summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;font-size:20px;font-weight:500;letter-spacing:-0.025em;transition:color .2s}
+summary:hover{color:var(--green-text)}
+summary::-webkit-details-marker{display:none}
+summary .plus{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;transition:transform .45s var(--ease),background .25s,border-color .25s}
+details[open] summary .plus{transform:rotate(135deg);background:var(--green);border-color:var(--green)}
+details p{margin:14px 0 0;font-size:16px;line-height:1.65;color:var(--muted);max-width:620px;animation:fadeup .6s var(--ease) both}
+
+/* cta */
+.cta{margin:170px 16px 16px;border-radius:40px;position:relative;overflow:hidden;text-align:center;padding:130px 24px 0;background:var(--dark);color:#fff}
+.cta h2{font-size:clamp(38px,5.6vw,82px);max-width:840px;margin:0 auto}
+.cta .orb{position:absolute;left:50%;top:-220px;width:560px;height:560px;margin-left:-280px;border-radius:50%;background:var(--green);opacity:.16;filter:blur(90px);animation:floaty 9s ease-in-out infinite}
+.giant{font-weight:600;font-size:clamp(140px,30vw,440px);letter-spacing:-0.08em;line-height:.78;margin:90px 0 -.1em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.2);white-space:nowrap;user-select:none}
+.footer{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px;padding:80px 0 48px;font-size:14px;color:var(--muted)}
+.footer h4{margin:0 0 14px;font-size:12px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:400}
+.footer a{display:block;padding:5px 0;transition:color .2s}
+.footer a:hover{color:var(--text)}
+.legal{border-top:1px solid var(--line);padding:22px 0 40px;font-size:12.5px;color:var(--dim);line-height:1.6}
+
+/* keyframes */
+@keyframes lineup{to{transform:none}}
+@keyframes fadeup{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes slide{to{transform:translateX(-50%)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:none}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,.55)}70%,100%{box-shadow:0 0 0 9px rgba(37,211,102,0)}}
+@keyframes flow{to{top:100%}}
+@keyframes bounce{0%,60%,100%{transform:none}30%{transform:translateY(-4px)}}
+@keyframes c24{from{--n:0}to{--n:24}}@keyframes c97{from{--n:0}to{--n:97}}@keyframes c68{from{--n:0}to{--n:68}}@keyframes c3{from{--n:0}to{--n:3}}
+@keyframes m1{0%,3%{opacity:0;transform:translateY(10px)}7%,94%{opacity:1;transform:none}99%,100%{opacity:0}}
+@keyframes typing{0%,24%{opacity:0;height:0;padding:0}27%,40%{opacity:1;height:auto}42%,100%{opacity:0;height:0;padding:0}}
+@keyframes m2{0%,42%{opacity:0;transform:translateY(10px)}46%,94%{opacity:1;transform:none}99%,100%{opacity:0}}
+@keyframes m3{0%,24%{opacity:0;transform:translateY(10px)}28%,94%{opacity:1;transform:none}99%,100%{opacity:0}}
+.m3{animation-name:m2;animation-delay:0s}
+@keyframes flat{from{transform:rotateX(9deg)}to{transform:rotateX(0)}}
+@keyframes rv{to{opacity:1;transform:none}}
+@keyframes lit{to{color:var(--text)}}
+@keyframes litg{to{color:var(--green-text)}}
+@keyframes rise{from{transform:translateY(24%)}to{transform:none}}
+@keyframes scalex{to{transform:scaleX(1)}}
+
+/* scroll-driven (progressive enhancement) */
+@supports (animation-timeline: view()){
+  .app{animation:flat linear both;animation-timeline:view();animation-range:entry 0% cover 40%}
+  .rv{opacity:.45;transform:translateY(46px);animation:rv linear both;animation-timeline:view();animation-range:entry calc(4% + var(--d,0%)) cover calc(26% + var(--d,0%))}
+  .f-row .track i{transform:scaleX(0);animation:scalex linear both;animation-timeline:view();animation-range:entry 20% cover 45%}
+  .step::before{animation:scalex linear both;animation-timeline:view();animation-range:entry 10% cover 40%}
+  .w{animation:lit linear both;animation-timeline:view();animation-range:cover calc(2% + var(--i)*1.4%) cover calc(13% + var(--i)*1.4%)}
+  .w.g{animation-name:litg}
+  .giant{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+}
+
+@media (max-width:980px){
+  .nav-links{display:none}
+  .app{grid-template-columns:1fr;transform:none;animation:none}.side{display:none}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .grid2{grid-template-columns:1fr}
+  .chatcard{position:relative;right:auto;bottom:auto;margin:-70px auto 0;width:min(310px,88%)}
+  .card,.card.w7,.card.w5{grid-column:span 12;min-height:0}
+  .steps{grid-template-columns:1fr}.step{border-right:0;margin-right:0;padding:28px 0;border-bottom:1px solid rgba(255,255,255,.12)}
+  .trust{grid-template-columns:1fr 1fr}
+  .faq{grid-template-columns:1fr;gap:32px}
+  .footer{grid-template-columns:1fr 1fr}
+  .sec{padding-top:110px}.band{padding:100px 0;margin-top:110px}.dark{padding:100px 0;border-radius:28px}.manifesto{padding-top:120px}
+  .f-row{grid-template-columns:80px 1fr 110px;gap:10px}
+  .cta{border-radius:28px}
+  .card > div[style*="grid-template-columns"]{grid-template-columns:1fr!important;gap:28px!important}
+}
+@media (max-width:560px){
+  .wrap{padding:0 20px}.hero{padding-top:64px}
+  .btn{width:100%}.cta-row{flex-direction:column;padding:0 4px}
+  .trust{grid-template-columns:1fr}
+  .nav .btn-ghost{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .line>span,.rv,.bub{opacity:1!important;transform:none!important}
+  .draw{stroke-dashoffset:0}
+  .f-row .track i,.camp span.t i,.step::before{transform:none!important}
+}
+</style>
+</helmet>
+<div>
+
+<div class="nav-shell"><div class="wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="brand" href="#top" aria-label="Nudge home">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2C8.3 2 2 7.8 2 15c0 3.2 1.3 6.2 3.5 8.4L4 29.5l6.6-2.6c1.7.7 3.5 1 5.4 1 7.7 0 14-5.8 14-13S23.7 2 16 2z" fill="#25D366"/><path d="M10.5 15h10m-4-4.5 4.5 4.5-4.5 4.5" stroke="#0B0F0D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+      nudge
+    </a>
+    <div class="nav-links"><a href="#features">Product</a><a href="#how">How it works</a><a href="#faq">FAQ</a></div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a class="btn btn-ghost" style="height:40px;padding:0 16px;font-size:14px" href="/login">Sign in</a>
+      <a class="btn btn-primary" style="height:40px;padding:0 16px;font-size:14px" href="/signup">Get started</a>
+    </div>
+  </nav>
+</div></div>
+
+<main id="top">
+<section class="wrap hero">
+  <span class="pill up d1"><span class="dot"></span>Built on the official WhatsApp Business Platform</span>
+  <h1><span class="line"><span>The right message,</span></span><span class="line"><span><em>right on time.</em></span></span></h1>
+  <p class="lead up d2">Nudge is the WhatsApp marketing platform for teams that care about timing, consent and conversation — campaigns, a shared inbox and automations in one calm workspace.</p>
+  <div class="cta-row up d3">
+    <a class="btn btn-primary" href="/signup">Get started
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <a class="btn btn-ghost" href="#how">See how it works</a>
+  </div>
+  <div class="fine up d4">Consent-first by design · Connect your number in minutes</div>
+
+  <div class="shot" aria-hidden="true">
+    <div class="app">
+      <div class="side">
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 8px 16px;font-weight:600;letter-spacing:-0.04em;font-size:16px">
+          <svg width="20" height="20" viewBox="0 0 32 32"><path d="M16 2C8.3 2 2 7.8 2 15c0 3.2 1.3 6.2 3.5 8.4L4 29.5l6.6-2.6c1.7.7 3.5 1 5.4 1 7.7 0 14-5.8 14-13S23.7 2 16 2z" fill="#25D366"/><path d="M10.5 15h10m-4-4.5 4.5 4.5-4.5 4.5" stroke="#0B0F0D" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>nudge</div>
+        <div class="item on">Dashboard</div><div class="item">Inbox <span class="badge">3</span></div><div class="item">Contacts</div><div class="item">Campaigns</div><div class="item">Templates</div><div class="item">Automations</div>
+      </div>
+      <div class="main">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:18px;font-weight:500;letter-spacing:-0.03em">Good morning, Priya</div><div style="margin-top:4px;font-size:12px;color:var(--dim)">Last 14 days · illustrative data</div></div><span class="chipx">14 days</span></div>
+        <div class="kpis">
+          <div class="kpi"><span class="mono">Messages sent</span><b><span class="cnt c24"></span>.8k</b><small>+12.4%</small></div>
+          <div class="kpi"><span class="mono">Delivered</span><b><span class="cnt c97"></span>.2%</b><small>+0.8%</small></div>
+          <div class="kpi"><span class="mono">Read rate</span><b><span class="cnt c68"></span>.4%</b><small>+4.1%</small></div>
+          <div class="kpi"><span class="mono">Replies</span><b><span class="cnt c3"></span>.2k</b><small>+18.9%</small></div>
+        </div>
+        <div class="grid2">
+          <div class="panel"><span class="mono">Delivery over time</span>
+            <svg viewBox="0 0 600 170" width="100%" height="170" preserveAspectRatio="none" style="margin-top:10px">
+              <g stroke="rgba(11,15,13,.07)"><path d="M0 40H600M0 90H600M0 140H600"/></g>
+              <path d="M0 130C60 112 90 120 140 96S230 84 280 66 380 74 430 48 540 38 600 18V170H0Z" fill="rgba(11,15,13,.04)"/>
+              <path class="draw" d="M0 130C60 112 90 120 140 96S230 84 280 66 380 74 430 48 540 38 600 18" stroke="#25D366" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+              <path d="M0 152C60 144 100 146 150 126S240 116 290 102 390 98 440 80 540 70 600 54" stroke="rgba(11,15,13,.3)" stroke-width="1.6" fill="none" stroke-dasharray="4 5"/>
+            </svg></div>
+          <div class="panel"><span class="mono">Recent campaigns</span>
+            <div class="camp">
+              <div>Saturday tasting<span class="t"><i style="width:82%"></i></span></div>
+              <div>Spring restock<span class="t"><i style="width:100%"></i></span></div>
+              <div>Cart reminder · A/B<span class="t"><i style="width:46%"></i></span></div>
+            </div></div>
+        </div>
+      </div>
+    </div>
+    <div class="chatcard">
+      <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)"><span class="avatar" style="width:22px;height:22px;font-size:10px;background:var(--green);color:var(--text)">L</span>Lumen Coffee · live reply</div>
+      <div class="chatwall">
+        <div class="bub in m1">Your Saturday tasting is confirmed. Want to add a pastry box?</div>
+        <div class="bub in typing" style="padding:0 12px"><i></i><i></i><i></i></div>
+        <div class="bub out m3">Yes please!<span class="tick"><svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="#34B7F1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m1 6 3 3 6-7M7 9l1 .6 6-7.6"/></svg></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="strip" aria-hidden="true"><div class="strip-in">
+  <span>Order updates</span><span>Cart recovery</span><span>Product launches</span><span>Appointment reminders</span><span>Win-back offers</span><span>Feedback requests</span>
+  <span>Order updates</span><span>Cart recovery</span><span>Product launches</span><span>Appointment reminders</span><span>Win-back offers</span><span>Feedback requests</span>
+</div></div>
+
+<section class="band" id="features">
+<div class="wrap">
+  <span class="mono rv">Product</span>
+  <h2 class="rv">Everything between “hello” and “bought”.</h2>
+  <p class="sub rv">One workspace for campaigns, conversations and the automations that quietly do the rest.</p>
+
+  <div class="bento">
+    <article class="card w7 rv" style="--d:0%">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0F0D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg></div>
+      <h3>Campaigns that feel one-to-one.</h3>
+      <p>Choose an approved template, map every variable, pick your audience and schedule it. Sending is paced to protect your number.</p>
+      <div class="ui">
+        <div class="steps-row"><span class="chipx ok">Details</span><span class="chipx ok">Template</span><span class="chipx on">Audience</span><span class="chipx">Schedule</span><span class="chipx">Review</span></div>
+        <div style="margin-top:12px">
+          <div class="row"><span class="avatar">V</span>VIP customers<span class="r">2,340 contacts</span></div>
+          <div class="row"><span class="avatar">C</span>Cart abandoners<span class="r">812 contacts</span></div>
+          <div class="row"><span class="avatar">N</span>New this week<span class="r">496 contacts</span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="card w5 rv" style="--d:4%">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0F0D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <h3>One inbox for every reply.</h3>
+      <p>Replies land in real time with delivery and read ticks, assignment and a 24-hour window guard.</p>
+      <div class="ui" style="background:#EFEAE2;display:grid;gap:8px">
+        <div class="bub in" style="opacity:1">Can I add a pastry box?</div>
+        <div class="bub out" style="opacity:1">Of course — added.<span class="tick"><svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="#34B7F1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m1 6 3 3 6-7M7 9l1 .6 6-7.6"/></svg></span></div>
+      </div>
+    </article>
+
+    <article class="card rv" style="--d:0%">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0F0D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 9h8M8 13h5"/></svg></div>
+      <h3>Templates, approved and reusable.</h3>
+      <p>Build, submit and sync templates with live previews.</p>
+      <div class="ui"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><span class="mono" style="color:var(--text)">order_shipped</span><span class="chipx ok">Approved</span></div>
+        <div style="line-height:1.7">Hi <span class="var">first_name</span>, your order <span class="var">order_id</span> is on its way.</div></div>
+    </article>
+
+    <article class="card rv" style="--d:4%">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0F0D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h4a5 5 0 0 1 5 5v4"/></svg></div>
+      <h3>Automations that run themselves.</h3>
+      <p>Keyword triggers, welcome messages, hand-offs.</p>
+      <div class="ui"><div class="node">When someone texts “PRICE”</div><div class="wire"></div><div class="node">Send the price list</div><div class="wire"></div><div class="node">Tag as interested</div></div>
+    </article>
+
+    <article class="card rv" style="--d:8%">
+      <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0F0D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></div>
+      <h3>Consent is the default.</h3>
+      <p>Opt-ins recorded, opt-outs honoured, automatically.</p>
+      <div class="ui">
+        <div class="row">Consent recorded per contact<span class="r">on</span></div>
+        <div class="row">STOP handled automatically<span class="r">on</span></div>
+        <div class="row">24-hour window respected<span class="r">on</span></div>
+      </div>
+    </article>
+
+    <article class="card w12 rv">
+      <div style="display:grid;grid-template-columns:1fr 1.5fr;gap:48px;align-items:center">
+        <div>
+          <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B0F0D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-5 4 3 5-7"/></svg></div>
+          <h3 style="font-size:34px;margin-top:8px">See who read it. Know who replied.</h3>
+          <p style="margin-top:12px">Delivery, reads and replies for every campaign, live as they happen.</p>
+        </div>
+        <div class="funnel" aria-hidden="true">
+          <div class="f-row"><span>Queued</span><span class="track"><i style="width:100%"></i></span><b>12,480 · 100%</b></div>
+          <div class="f-row"><span>Sent</span><span class="track"><i style="width:99.6%"></i></span><b>12,431 · 99.6%</b></div>
+          <div class="f-row"><span>Delivered</span><span class="track"><i style="width:97.2%"></i></span><b>12,127 · 97.2%</b></div>
+          <div class="f-row"><span>Read</span><span class="track"><i style="width:68.4%"></i></span><b>8,530 · 68.4%</b></div>
+          <div class="f-row"><span>Replied</span><span class="track"><i style="width:15.9%"></i></span><b>1,984 · 15.9%</b></div>
+          <div style="font-size:12px;color:var(--dim)">Illustrative data</div>
+        </div>
+      </div>
+    </article>
+  </div>
+</div>
+</section>
+
+<section class="dark" id="how" style="margin-top:16px">
+  <div class="wrap">
+    <span class="mono rv">How it works</span>
+    <h2 class="rv">Up and sending in three steps.</h2>
+    <div class="steps">
+      <div class="step rv" style="--d:0%"><span class="n">01</span><h3>Connect your number</h3><p>Link your WhatsApp Business number through the official Cloud API. Your data stays yours.</p></div>
+      <div class="step rv" style="--d:5%"><span class="n">02</span><h3>Import and segment</h3><p>Bring in contacts from a spreadsheet, tag them and record consent as you go.</p></div>
+      <div class="step rv" style="--d:10%"><span class="n">03</span><h3>Send, then talk</h3><p>Launch a campaign or an automation, then answer replies from a shared, real-time inbox.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap manifesto">
+  <h2><span class="w" style="--i:0">Customers</span> <span class="w" style="--i:1">don’t</span> <span class="w" style="--i:2">need</span> <span class="w" style="--i:3">more</span> <span class="w" style="--i:4">messages.</span> <span class="w" style="--i:5">They</span> <span class="w" style="--i:6">need</span> <span class="w g" style="--i:7">the</span> <span class="w g" style="--i:8">right</span> <span class="w g" style="--i:9">one,</span> <span class="w g" style="--i:10">at</span> <span class="w g" style="--i:11">the</span> <span class="w g" style="--i:12">right</span> <span class="w g" style="--i:13">time</span> <span class="w" style="--i:14">—</span> <span class="w" style="--i:15">sent</span> <span class="w" style="--i:16">with</span> <span class="w" style="--i:17">consent,</span> <span class="w" style="--i:18">answered</span> <span class="w" style="--i:19">like</span> <span class="w" style="--i:20">a</span> <span class="w" style="--i:21">human.</span></h2>
+  <div class="trust">
+    <div class="rv" style="--d:0%"><strong>Official API</strong>Runs on Meta’s WhatsApp Business Platform.</div>
+    <div class="rv" style="--d:3%"><strong>Consent-first</strong>Opted-out contacts are never messaged.</div>
+    <div class="rv" style="--d:6%"><strong>Quality-aware</strong>Paced sending that protects your number.</div>
+    <div class="rv" style="--d:9%"><strong>Real-time</strong>Replies and statuses as they happen.</div>
+  </div>
+</section>
+
+<section class="wrap sec" id="faq">
+  <div class="faq">
+    <div class="rv"><span class="mono">FAQ</span><h2 style="font-size:clamp(36px,4.4vw,60px)">Good questions.</h2></div>
+    <div class="rv" style="--d:4%">
+      <details open><summary>Is this the official WhatsApp API?<span class="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <p>Yes. Nudge connects to the WhatsApp Business Platform (Cloud API) from Meta, so you send from your own verified business number — no workarounds and no risk of a banned account.</p></details>
+      <details><summary>Do I need approved templates?<span class="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <p>To start a conversation, yes — Meta reviews templates first. Create and submit them inside Nudge, or sync the ones you already have.</p></details>
+      <details><summary>Can I message anyone?<span class="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <p>Only people who agreed to hear from you. Nudge tracks consent per contact, leaves opted-out contacts out of every campaign and handles STOP replies automatically.</p></details>
+      <details><summary>What does sending cost?<span class="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <p>Meta charges per delivered template message, with rates that depend on the message category and the country. Replies inside the 24-hour customer service window are free-form.</p></details>
+      <details><summary>Will replies show up in real time?<span class="plus" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+        <p>Yes. Replies land in the shared inbox the moment they arrive, and delivery and read ticks update live.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="orb" aria-hidden="true"></div>
+  <h2 class="rv" style="position:relative">Give your customers a nudge.</h2>
+  <div class="cta-row rv" style="position:relative;--d:4%"><a class="btn btn-primary" href="/signup">Get started
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-ghost-d" href="/login">Sign in</a></div>
+  <div class="giant" aria-hidden="true">nudge</div>
+</section>
+</main>
+
+<footer class="wrap">
+  <div class="footer">
+    <div><a class="brand" href="#top" style="padding:0;color:var(--text)"><svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2C8.3 2 2 7.8 2 15c0 3.2 1.3 6.2 3.5 8.4L4 29.5l6.6-2.6c1.7.7 3.5 1 5.4 1 7.7 0 14-5.8 14-13S23.7 2 16 2z" fill="#25D366"/><path d="M10.5 15h10m-4-4.5 4.5 4.5-4.5 4.5" stroke="#0B0F0D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>nudge</a><p style="margin:14px 0 0;max-width:260px;line-height:1.6">The right message, right on time.</p></div>
+    <div><h4>Product</h4><a href="#features">Campaigns</a><a href="#features">Inbox</a><a href="#features">Templates</a><a href="#features">Automations</a></div>
+    <div><h4>Company</h4><a href="#how">How it works</a><a href="#faq">FAQ</a></div>
+    <div><h4>Account</h4><a href="/login">Sign in</a><a href="/signup">Get started</a></div>
+  </div>
+  <div class="legal">© 2026 Nudge. Nudge is not affiliated with, endorsed by or sponsored by WhatsApp or Meta Platforms, Inc. WhatsApp is a trademark of Meta Platforms, Inc. Product figures shown are illustrative.</div>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6600}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

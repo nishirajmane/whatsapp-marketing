@@ -70,7 +70,7 @@ export const TONE_CLASSES: Record<StatusTone, { badge: string; dot: string }> = 
   warning: { badge: 'bg-warning/10 text-warning ring-warning/25', dot: 'bg-warning' },
   info: { badge: 'bg-info/10 text-info ring-info/25', dot: 'bg-info' },
   destructive: { badge: 'bg-destructive/10 text-destructive ring-destructive/25', dot: 'bg-destructive' },
-  primary: { badge: 'bg-primary/10 text-primary ring-primary/25', dot: 'bg-primary' },
+  primary: { badge: 'bg-muted text-primary-ink ring-primary/25', dot: 'bg-primary' },
   highlight: {
     badge: 'bg-highlight/20 text-highlight-foreground ring-highlight/40 dark:text-highlight',
     dot: 'bg-highlight',

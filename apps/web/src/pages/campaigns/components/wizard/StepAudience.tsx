@@ -62,10 +62,10 @@ export function StepAudience({
                 htmlFor={`aud-${o.value}`}
                 className={cn(
                   'flex cursor-pointer items-start gap-3 rounded-lg border p-3.5 transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/50',
-                  active ? 'border-primary/50 bg-primary/5' : 'hover:bg-accent/50',
+                  active ? 'border-primary/50 bg-muted' : 'hover:bg-accent/50',
                 )}
               >
-                <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg', active ? 'bg-primary/15 text-primary' : 'bg-muted text-muted-foreground')}>
+                <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-lg', active ? 'bg-muted text-primary-ink' : 'bg-muted text-muted-foreground')}>
                   <o.icon className="size-4" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -92,7 +92,7 @@ export function StepAudience({
             ) : !tags?.length ? (
               <p className="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
                 You don’t have any tags yet.{' '}
-                <Link to="/contacts" className="font-medium text-primary underline-offset-4 hover:underline">
+                <Link to="/contacts" className="font-medium text-primary-ink underline-offset-4 hover:underline">
                   Tag contacts
                 </Link>{' '}
                 to target segments.
@@ -152,7 +152,7 @@ export function StepAudience({
 
       <aside className="min-w-0 lg:sticky lg:top-20 lg:self-start" aria-live="polite">
         <div className="relative overflow-hidden rounded-xl border bg-card p-5 shadow-xs">
-          <div aria-hidden className="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-primary/10 blur-2xl" />
+          <div aria-hidden className="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-muted blur-2xl" />
           <p className="relative flex items-center gap-2 text-sm font-medium text-muted-foreground">
             Estimated recipients {countLoading ? <Loader2 className="size-3.5 animate-spin" aria-label="Updating" /> : null}
           </p>

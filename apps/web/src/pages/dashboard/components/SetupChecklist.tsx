@@ -101,20 +101,19 @@ export function SetupChecklist({ workspaceId, signals }: { workspaceId: string; 
           aria-labelledby="setup-title"
           className="relative overflow-hidden rounded-xl border bg-card shadow-xs"
         >
-          <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 size-64 rounded-full bg-primary/10 blur-3xl" />
           <div className="relative flex flex-col gap-4 border-b px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div className="min-w-0 space-y-1">
-              <p className="text-xs font-medium tracking-wide text-primary uppercase">Getting started</p>
+              <p className="text-xs font-medium tracking-wide text-primary-ink uppercase">Getting started</p>
               <h2 id="setup-title" className="text-base font-semibold tracking-tight">
-                Set up Kynzora Reach
+                Get Nudge ready
               </h2>
               <p className="text-sm text-muted-foreground">
-                {doneCount} of {steps.length} steps complete — finish setup to start sending campaigns.
+                {doneCount} of {steps.length} steps complete — a few quick steps and you’re sending.
               </p>
             </div>
             <div className="flex items-center gap-3 sm:w-64">
               <div
-                className="h-2 flex-1 overflow-hidden rounded-full bg-primary/15"
+                className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
                 role="progressbar"
                 aria-valuemin={0}
                 aria-valuemax={100}
@@ -152,7 +151,7 @@ export function SetupChecklist({ workspaceId, signals }: { workspaceId: string; 
                         step.isDone
                           ? 'border-success/30 bg-success text-success-foreground'
                           : isNext
-                            ? 'border-primary/40 bg-primary/10 text-primary'
+                            ? 'border-primary/40 bg-muted text-primary-ink'
                             : 'bg-muted text-muted-foreground',
                       )}
                     >

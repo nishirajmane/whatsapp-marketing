@@ -2,6 +2,12 @@ import { createClient } from '@supabase/supabase-js'
 
 import { config } from '@/config'
 import type { Database } from './database'
+import { migrateLegacyKeys } from './legacyStorage'
+
+const AUTH_STORAGE_KEY = 'nudge-auth'
+
+// Carry existing sessions over from the pre-rename key BEFORE the client reads storage.
+migrateLegacyKeys('kynzora-reach-auth', AUTH_STORAGE_KEY)
 
 /**
  * Singleton Supabase client (anon key, RLS-protected).
@@ -15,7 +21,7 @@ export const supabase = createClient<Database>(config.supabaseUrl, config.supaba
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
-    storageKey: 'kynzora-reach-auth',
+    storageKey: AUTH_STORAGE_KEY,
   },
   realtime: {
     params: { eventsPerSecond: 10 },

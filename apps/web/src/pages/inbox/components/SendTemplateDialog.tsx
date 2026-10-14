@@ -67,11 +67,11 @@ export function TemplatePickerList({
               onClick={() => onPick(t)}
               className={cn(
                 'flex h-full w-full flex-col gap-1.5 rounded-xl border bg-card p-3 text-left transition-colors hover:border-primary/40 hover:bg-accent/50 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
-                selectedId === t.id && 'border-primary bg-primary/5 ring-1 ring-primary/30',
+                selectedId === t.id && 'border-primary bg-muted ring-1 ring-primary/30',
               )}
             >
               <span className="flex w-full items-center gap-2">
-                <FileText className="size-4 shrink-0 text-primary" aria-hidden />
+                <FileText className="size-4 shrink-0 text-primary-ink" aria-hidden />
                 <span className="min-w-0 flex-1 truncate font-mono text-[13px] font-medium">{t.name}</span>
                 <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground uppercase">{t.language}</span>
               </span>

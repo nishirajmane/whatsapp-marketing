@@ -117,7 +117,7 @@ function ConnectedCard({ account, readOnly, offline }: { account: WhatsAppAccoun
     >
       <div className="flex flex-col gap-5">
         <div className="flex items-center gap-4">
-          <span className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 text-primary ring-1 ring-primary/20">
+          <span className="relative flex size-14 shrink-0 items-center justify-center rounded-2xl bg-muted text-primary-ink ring-1 ring-primary/20">
             <Smartphone className="size-6" aria-hidden />
             <span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-full bg-success ring-3 ring-card">
               <BadgeCheck className="size-3.5 text-white" aria-hidden />
@@ -165,7 +165,7 @@ function ConnectedCard({ account, readOnly, offline }: { account: WhatsAppAccoun
                   href={`https://business.facebook.com/latest/whatsapp_manager/messaging_limits?asset_id=${account.waba_id}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-normal text-primary underline-offset-4 hover:underline"
+                  className="font-normal text-primary-ink underline-offset-4 hover:underline"
                 >
                   View in WhatsApp Manager
                 </a>
@@ -326,7 +326,7 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
     body: (
       <>
         In{' '}
-        <a href="https://business.facebook.com/wa/manage/home/" target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline-offset-4 hover:underline">
+        <a href="https://business.facebook.com/wa/manage/home/" target="_blank" rel="noopener noreferrer" className="font-medium text-primary-ink underline-offset-4 hover:underline">
           Meta Business Suite → WhatsApp Manager
         </a>
         , add and verify your business phone number.
@@ -366,14 +366,14 @@ const STEPS: { title: string; body: React.ReactNode }[] = [
 
 function SetupGuide({ onGoToWebhook }: { onGoToWebhook: () => void }) {
   return (
-    <aside className="rounded-xl border bg-gradient-to-b from-primary/5 to-transparent p-5 sm:p-6">
+    <aside className="rounded-xl border bg-muted/40 p-5 sm:p-6">
       <h3 className="text-sm font-semibold tracking-tight">How to get these details</h3>
       <p className="mt-1 text-xs text-muted-foreground">About 5 minutes in Meta Business Suite.</p>
       <ol className="relative mt-5 space-y-5">
         <span aria-hidden className="absolute top-2 bottom-2 left-[13px] w-px bg-border" />
         {STEPS.map((s, i) => (
           <li key={s.title} className="relative flex gap-3.5">
-            <span className="relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full border bg-card font-numeric text-xs font-semibold text-primary shadow-xs">
+            <span className="relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full border bg-card font-numeric text-xs font-semibold text-primary-ink shadow-xs">
               {i + 1}
             </span>
             <div className="min-w-0 pt-0.5">

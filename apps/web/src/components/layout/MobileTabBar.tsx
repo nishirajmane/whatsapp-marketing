@@ -35,14 +35,14 @@ function Tab({ item, active, badge }: { item: NavItem; active: boolean; badge?: 
       onClick={icon.start}
       className={cn(
         'relative isolate flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-        active ? 'text-primary' : 'text-muted-foreground active:text-foreground',
+        active ? 'text-primary-ink' : 'text-muted-foreground active:text-foreground',
       )}
       aria-label={badge ? `${item.label}, ${badge} unread` : undefined}
     >
       {active ? (
         <motion.span
           layoutId="mobile-tab-indicator"
-          className="absolute inset-x-3 top-1 bottom-1 -z-10 rounded-xl bg-primary/10"
+          className="absolute inset-x-3 top-1 bottom-1 -z-10 rounded-xl bg-muted"
           transition={{ type: 'spring', stiffness: 500, damping: 40 }}
         />
       ) : null}
@@ -90,10 +90,10 @@ export function MobileTabBar({ unread }: { unread: number }) {
             aria-expanded={moreOpen}
             className={cn(
               'relative isolate flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-              moreActive ? 'text-primary' : 'text-muted-foreground',
+              moreActive ? 'text-primary-ink' : 'text-muted-foreground',
             )}
           >
-            {moreActive ? <span className="absolute inset-x-3 top-1 bottom-1 -z-10 rounded-xl bg-primary/10" /> : null}
+            {moreActive ? <span className="absolute inset-x-3 top-1 bottom-1 -z-10 rounded-xl bg-muted" /> : null}
             <LayoutGridIcon ref={moreIcon.ref} size={22} className="flex items-center justify-center" />
             <span>More</span>
           </button>
@@ -137,10 +137,10 @@ function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
                     onClick={() => go(item.to)}
                     className={cn(
                       'flex min-h-14 w-full items-center gap-3 px-4 text-left transition-colors active:bg-accent',
-                      active && 'bg-primary/5',
+                      active && 'bg-muted',
                     )}
                   >
-                    <span className={cn('flex size-9 items-center justify-center rounded-lg bg-muted', active && 'bg-primary/10 text-primary')}>
+                    <span className={cn('flex size-9 items-center justify-center rounded-lg bg-muted', active && 'bg-muted text-primary-ink')}>
                       <Icon size={18} className="flex items-center justify-center" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -166,7 +166,7 @@ function MoreSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (o: bo
                   onClick={() => setTheme(o.value)}
                   className={cn(
                     'flex min-h-11 items-center justify-center gap-1.5 rounded-lg border text-sm transition-colors',
-                    theme === o.value ? 'border-primary/40 bg-primary/10 font-medium text-primary' : 'bg-background text-muted-foreground',
+                    theme === o.value ? 'border-primary/40 bg-muted font-medium text-primary-ink' : 'bg-background text-muted-foreground',
                   )}
                 >
                   <o.icon className="size-4" /> {o.label}

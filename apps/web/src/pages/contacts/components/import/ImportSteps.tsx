@@ -53,7 +53,7 @@ export function UploadStep({
     <div className="space-y-4">
       {file && !error ? (
         <div className="flex items-center gap-3 rounded-xl border bg-muted/30 p-4">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-primary-ink">
             {parsing ? <Spinner /> : <FileSpreadsheet className="size-5" aria-hidden />}
           </span>
           <div className="min-w-0 flex-1">
@@ -76,11 +76,11 @@ export function UploadStep({
           onDrop={onDrop}
           className={cn(
             'relative flex cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors focus-within:ring-3 focus-within:ring-ring/50',
-            drag ? 'border-primary bg-primary/5' : 'border-border bg-card/50 hover:border-primary/50 hover:bg-accent/40',
+            drag ? 'border-primary bg-muted' : 'border-border bg-card/50 hover:border-primary/50 hover:bg-accent/40',
           )}
         >
           <span aria-hidden className="pointer-events-none absolute inset-0 bg-dots opacity-40 [mask-image:radial-gradient(ellipse_at_center,black_10%,transparent_70%)]" />
-          <span className="relative flex size-12 items-center justify-center rounded-2xl border bg-background text-primary shadow-sm">
+          <span className="relative flex size-12 items-center justify-center rounded-2xl border bg-background text-primary-ink shadow-sm">
             <Upload className="size-5" aria-hidden />
           </span>
           <span className="relative space-y-1">
@@ -277,7 +277,7 @@ export function OptionsStep({ options, onChange }: { options: ImportOptions; onC
               htmlFor={`dup-${o.value}`}
               className={cn(
                 'flex cursor-pointer items-start gap-3 rounded-xl border p-3 font-normal transition-colors hover:bg-accent/40',
-                options.duplicates === o.value && 'border-primary/50 bg-primary/5',
+                options.duplicates === o.value && 'border-primary/50 bg-muted',
               )}
             >
               <RadioGroupItem id={`dup-${o.value}`} value={o.value} className="mt-0.5" />
@@ -403,7 +403,7 @@ export function ProgressStep({ done, total, result }: { done: number; total: num
   return (
     <div className="space-y-4 py-4" aria-live="polite">
       <div className="flex items-center gap-3">
-        <Spinner className="text-primary" />
+        <Spinner className="text-primary-ink" />
         <p className="text-sm font-medium">
           Importing… <span className="font-numeric text-muted-foreground">{formatNumber(done)} / {formatNumber(total)}</span>
         </p>

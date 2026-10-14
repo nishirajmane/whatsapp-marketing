@@ -36,7 +36,7 @@ export function ErrorFallback({ error, onRetry, title, className, fullScreen }: 
         </h2>
         <p className="mt-1.5 text-sm text-muted-foreground">
           {chunk
-            ? 'Kynzora Reach was updated while this tab was open. Reload to get the latest version.'
+            ? 'Nudge just got an update while this tab was open. Reload to pick it up.'
             : 'This part of the page crashed. You can try again — your data is safe.'}
         </p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">

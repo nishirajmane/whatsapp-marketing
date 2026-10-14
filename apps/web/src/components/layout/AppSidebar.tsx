@@ -44,7 +44,7 @@ function SidebarNavItem({ item, active, badge }: { item: NavItem; active: boolea
       >
         <NavLink to={item.to} end={item.end}>
           <span className="relative flex size-4 items-center justify-center">
-            <Icon ref={icon.ref} size={17} className={cn('flex items-center justify-center', active && 'text-primary')} />
+            <Icon ref={icon.ref} size={17} className={cn('flex items-center justify-center', active && 'text-primary-ink')} />
             {badge ? (
               <span className="absolute -top-1 -right-1 hidden size-2 rounded-full bg-primary ring-2 ring-sidebar group-data-[collapsible=icon]:block" aria-hidden />
             ) : null}
@@ -72,7 +72,7 @@ export function AppSidebar({ unread }: { unread: number }) {
   return (
     <Sidebar collapsible="icon" variant="inset">
       <SidebarHeader className="h-14 justify-center px-3 group-data-[collapsible=icon]:px-2">
-        <Link to="/" className="flex items-center rounded-md focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none" aria-label="Kynzora Reach — Dashboard">
+        <Link to="/" className="flex items-center rounded-md focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none" aria-label="Nudge — Dashboard">
           <Logo size={26} className="group-data-[collapsible=icon]:hidden" />
           <LogoMark size={28} className="hidden group-data-[collapsible=icon]:block" />
         </Link>
@@ -94,13 +94,13 @@ export function AppSidebar({ unread }: { unread: number }) {
           {showConnectCta ? (
             <Link
               to="/settings?tab=whatsapp"
-              className="group/cta mb-2 block rounded-xl border border-primary/20 bg-gradient-to-br from-primary/10 via-sidebar to-highlight/10 p-3 text-sm transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none group-data-[collapsible=icon]:hidden"
+              className="group/cta mb-2 block rounded-xl border border-primary/20 bg-muted/50 p-3 text-sm transition-shadow hover:shadow-md focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none group-data-[collapsible=icon]:hidden"
             >
               <span className="flex items-center gap-2 font-medium">
-                <Plug className="size-4 text-primary" aria-hidden /> Connect WhatsApp
+                <Plug className="size-4 text-primary-ink" aria-hidden /> Connect WhatsApp
               </span>
               <span className="mt-1 block text-xs text-muted-foreground">Link your number to start sending campaigns.</span>
-              <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary">
+              <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary-ink">
                 Set up now <ArrowRight className="size-3 transition-transform group-hover/cta:translate-x-0.5" />
               </span>
             </Link>

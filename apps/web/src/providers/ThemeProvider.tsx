@@ -2,12 +2,18 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 
 import { ThemeContext, type ResolvedTheme, type Theme } from './contexts'
 
-const THEME_STORAGE_KEY = 'kynzora-theme'
-const META_COLORS: Record<ResolvedTheme, string> = { light: '#f9fbfa', dark: '#0b1210' }
+const THEME_STORAGE_KEY = 'nudge-theme'
+const LEGACY_THEME_STORAGE_KEY = 'kynzora-theme'
+const META_COLORS: Record<ResolvedTheme, string> = { light: '#FFFFFF', dark: '#0B141A' }
 
 function readStoredTheme(): Theme {
   try {
-    const v = localStorage.getItem(THEME_STORAGE_KEY)
+    let v = localStorage.getItem(THEME_STORAGE_KEY)
+    if (v === null) {
+      // One-time migration from the pre-rename key.
+      v = localStorage.getItem(LEGACY_THEME_STORAGE_KEY)
+      if (v === 'light' || v === 'dark' || v === 'system') localStorage.setItem(THEME_STORAGE_KEY, v)
+    }
     if (v === 'light' || v === 'dark' || v === 'system') return v
   } catch {
     /* storage blocked */
@@ -33,7 +39,7 @@ function applyTheme(resolved: ResolvedTheme) {
 }
 
 /**
- * Light / dark / system theme, persisted in localStorage (`kynzora-theme`).
+ * Light / dark / system theme, persisted in localStorage (`nudge-theme`).
  * index.html contains a matching inline script so there is no flash on load.
  */
 export function ThemeProvider({ children }: { children: ReactNode }) {

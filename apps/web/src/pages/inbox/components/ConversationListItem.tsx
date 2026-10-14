@@ -59,7 +59,7 @@ export const ConversationListItem = memo(function ConversationListItem({ convers
           <time
             dateTime={c.last_message_at ?? undefined}
             title={formatDateTime(c.last_message_at)}
-            className={cn('shrink-0 font-numeric text-[11px]', unread ? 'font-medium text-primary' : 'text-muted-foreground')}
+            className={cn('shrink-0 font-numeric text-[11px]', unread ? 'font-medium text-primary-ink' : 'text-muted-foreground')}
           >
             {formatChatListTime(c.last_message_at)}
           </time>
@@ -70,7 +70,7 @@ export const ConversationListItem = memo(function ConversationListItem({ convers
               outbound ? (
                 <CheckCheck className="size-3.5 shrink-0 text-muted-foreground" aria-label="You:" />
               ) : (
-                <CornerUpRight className="size-3.5 shrink-0 -scale-x-100 text-primary/70" aria-label="Customer:" />
+                <CornerUpRight className="size-3.5 shrink-0 -scale-x-100 text-primary-ink/70" aria-label="Customer:" />
               )
             ) : null}
             <span className="truncate">{previewText(c.last_message_preview)}</span>

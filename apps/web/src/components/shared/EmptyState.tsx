@@ -51,7 +51,7 @@ export function EmptyState({
       {Icon ? (
         <div
           className={cn(
-            'relative flex items-center justify-center rounded-2xl border bg-background text-primary shadow-sm',
+            'relative flex items-center justify-center rounded-2xl border bg-background text-primary-ink shadow-sm',
             size === 'sm' ? 'size-10 [&_svg]:size-5' : 'size-12 [&_svg]:size-6',
           )}
         >

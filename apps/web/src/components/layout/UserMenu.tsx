@@ -105,7 +105,7 @@ export function UserMenu({ variant = 'sidebar', className }: UserMenuProps) {
                 <DropdownMenuItem key={o.value} onSelect={() => setTheme(o.value)}>
                   <o.icon />
                   <span className="flex-1">{o.label}</span>
-                  {theme === o.value ? <Check className="size-4 text-primary" /> : null}
+                  {theme === o.value ? <Check className="size-4 text-primary-ink" /> : null}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuSubContent>

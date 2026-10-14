@@ -11,7 +11,7 @@ import {
 import { cn } from '@/lib/utils'
 
 const ACTIONS: { label: string; description: string; to: string; icon: AnimatedIconComponent; tone: string }[] = [
-  { label: 'New campaign', description: 'Broadcast a template', to: '/campaigns/new', icon: RocketIcon, tone: 'bg-primary/10 text-primary' },
+  { label: 'New campaign', description: 'Broadcast a template', to: '/campaigns/new', icon: RocketIcon, tone: 'bg-muted text-primary-ink' },
   { label: 'Import contacts', description: 'Upload a CSV', to: '/contacts', icon: UsersIcon, tone: 'bg-info/12 text-info' },
   {
     label: 'Create template',

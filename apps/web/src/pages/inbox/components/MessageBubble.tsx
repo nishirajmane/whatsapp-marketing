@@ -60,7 +60,7 @@ function MessageContent({ m }: { m: ThreadMessage }) {
       const href = lat !== null && lng !== null ? `https://www.google.com/maps/search/?api=1&query=${lat},${lng}` : null
       return (
         <div className="min-w-48">
-          <div className="mb-1.5 flex aspect-[2/1] items-center justify-center rounded-md bg-[radial-gradient(circle_at_50%_45%,color-mix(in_oklch,var(--primary)_18%,transparent),transparent_60%)] bg-black/5 dark:bg-white/8">
+          <div className="mb-1.5 flex aspect-[2/1] items-center justify-center rounded-md bg-black/5 dark:bg-white/8">
             <MapPin className="size-7 fill-rose-500 text-white drop-shadow" aria-hidden />
           </div>
           {name ? <p className="font-medium">{name}</p> : null}

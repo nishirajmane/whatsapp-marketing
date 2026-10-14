@@ -81,7 +81,7 @@ function ShellLayout() {
   const { pathname } = useLocation()
 
   useEffect(() => {
-    document.title = handle?.title ? `${handle.title} · Kynzora Reach` : 'Kynzora Reach — WhatsApp Marketing'
+    document.title = handle?.title ? `${handle.title} · Nudge` : 'Nudge — WhatsApp Marketing'
   }, [handle?.title])
 
   // Scroll to top on navigation (not for full-bleed pages that manage their own scroll).

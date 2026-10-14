@@ -277,7 +277,7 @@ export function AutomationDialog({ open, onOpenChange, automation, draft, existi
                         onClick={() => field.onChange(o.value)}
                         className={cn(
                           'flex items-start gap-3 rounded-xl border p-3 text-left transition-colors hover:bg-accent/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none',
-                          field.value === o.value && 'border-primary/50 bg-primary/5 ring-1 ring-primary/20',
+                          field.value === o.value && 'border-primary/50 bg-muted ring-1 ring-primary/20',
                         )}
                       >
                         <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg', field.value === o.value ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground')}>
@@ -455,7 +455,7 @@ export function AutomationDialog({ open, onOpenChange, automation, draft, existi
                   ) : (
                     <p className="rounded-lg border border-dashed px-3 py-3 text-sm text-muted-foreground">
                       No approved templates yet.{' '}
-                      <Link to="/templates" className="font-medium text-primary hover:underline">
+                      <Link to="/templates" className="font-medium text-primary-ink hover:underline">
                         Create or sync templates
                       </Link>{' '}
                       — or reply with a text message instead.

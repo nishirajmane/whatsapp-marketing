@@ -121,7 +121,7 @@ function MediaPlaceholder({ format, url, documentName }: { format: string; url?:
     return url ? (
       <img src={url} alt="" className="aspect-[1.91/1] w-full rounded-md object-cover" loading="lazy" />
     ) : (
-      <div className="flex aspect-[1.91/1] w-full items-center justify-center rounded-md bg-gradient-to-br from-primary/15 via-muted to-highlight/20 text-muted-foreground">
+      <div className="flex aspect-[1.91/1] w-full items-center justify-center rounded-md bg-muted text-muted-foreground">
         <ImageIcon className="size-8 opacity-70" aria-hidden />
         <span className="sr-only">Image header</span>
       </div>
@@ -307,7 +307,7 @@ export function WhatsAppPreview({
     >
       <div className="overflow-hidden rounded-[1.8rem] border border-black/5 dark:border-white/5">
         {/* status bar */}
-        <div className="flex items-center justify-between bg-primary px-5 pt-2 pb-1 text-[10px] font-semibold text-primary-foreground dark:bg-[oklch(0.25_0.02_170)] dark:text-foreground">
+        <div className="flex items-center justify-between bg-wa-header px-5 pt-2 pb-1 text-[10px] font-semibold text-wa-header-foreground">
           <span className="font-numeric">9:41</span>
           <span className="h-4 w-16 rounded-full bg-black/80" aria-hidden />
           <span className="flex items-center gap-1" aria-hidden>
@@ -315,7 +315,7 @@ export function WhatsAppPreview({
           </span>
         </div>
         {/* chat header */}
-        <div className="flex items-center gap-2 bg-primary px-2 pt-1 pb-2 text-primary-foreground dark:bg-[oklch(0.25_0.02_170)] dark:text-foreground">
+        <div className="flex items-center gap-2 bg-wa-header px-2 pt-1 pb-2 text-wa-header-foreground">
           <ChevronLeft className="size-5 shrink-0 opacity-90" aria-hidden />
           <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/20 text-xs font-semibold">
             {name.slice(0, 1).toUpperCase()}
@@ -336,7 +336,7 @@ export function WhatsAppPreview({
           <div className="h-9 flex-1 rounded-full bg-wa-bubble-in px-4 text-[13px] leading-9 text-wa-meta shadow-[0_1px_0.5px_rgb(0_0_0/0.1)]">
             Message
           </div>
-          <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground" aria-hidden>
+          <span className="flex size-9 items-center justify-center rounded-full bg-[oklch(0.62_0.15_160)] text-white" aria-hidden>
             <svg viewBox="0 0 24 24" className="size-4 fill-current">
               <path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z" />
             </svg>

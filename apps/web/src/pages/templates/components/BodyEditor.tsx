@@ -106,7 +106,7 @@ export function BodyEditor() {
               </Tooltip>
             ))}
             <span className="mx-1 h-5 w-px bg-border" aria-hidden />
-            <Button type="button" variant="ghost" size="sm" onClick={addVariable} className="text-primary hover:text-primary">
+            <Button type="button" variant="ghost" size="sm" onClick={addVariable} className="text-primary-ink hover:text-primary-ink">
               <Braces /> Add variable
             </Button>
             <span className="ml-auto hidden items-center gap-1 pr-1 text-[11px] text-muted-foreground sm:flex">

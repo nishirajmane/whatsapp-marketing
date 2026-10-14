@@ -18,8 +18,8 @@ export function CampaignTimeline({ campaign, timeZone }: { campaign: Campaign; t
       tone: 'bg-info/12 text-info',
       pending: campaign.status === 'scheduled',
     })
-  if (campaign.started_at) items.push({ key: 'started', label: 'Started sending', at: campaign.started_at, icon: Rocket, tone: 'bg-primary/12 text-primary' })
-  if (campaign.status === 'sending') items.push({ key: 'sending', label: 'Sending in progress', at: null, icon: Rocket, tone: 'bg-primary/12 text-primary', pending: true })
+  if (campaign.started_at) items.push({ key: 'started', label: 'Started sending', at: campaign.started_at, icon: Rocket, tone: 'bg-muted text-primary-ink' })
+  if (campaign.status === 'sending') items.push({ key: 'sending', label: 'Sending in progress', at: null, icon: Rocket, tone: 'bg-muted text-primary-ink', pending: true })
   if (campaign.completed_at || ['completed', 'cancelled', 'failed'].includes(campaign.status)) {
     const map = {
       completed: { label: 'Completed', icon: CircleCheck, tone: 'bg-success/12 text-success' },

@@ -60,7 +60,7 @@ export function AccountHealthCard() {
       ) : (
         <div className="space-y-4">
           <div className="flex items-center gap-3">
-            <span className="relative flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 text-primary ring-1 ring-primary/20">
+            <span className="relative flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted text-primary-ink ring-1 ring-primary/20">
               <Smartphone className="size-5" aria-hidden />
               {account.status === 'connected' ? (
                 <span className="absolute -right-1 -bottom-1 flex size-4.5 items-center justify-center rounded-full bg-success ring-2 ring-card">
