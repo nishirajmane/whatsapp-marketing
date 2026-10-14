@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requireAccount } from '../lib/accounts.js';
 import { one } from '../lib/db.js';
 import { HttpError, notFound } from '../lib/errors.js';
+import { assertCanSend } from '../lib/plan.js';
 import { buildTemplateOutbound, isWindowOpen, sendAndPersist } from '../lib/messaging.js';
 import { supabase } from '../lib/supabase.js';
 import { TemplateParamError, variableMappingSchema } from '../lib/templateParams.js';
@@ -39,6 +40,7 @@ messageRoutes.post('/send', async (c) => {
   if (!contact) throw notFound('Contact');
 
   const account = await requireAccount(workspaceId);
+  await assertCanSend(workspaceId, 1);
   const target = { workspaceId, contactId: contact.id, phone: contact.phone };
 
   if (body.type === 'text') {

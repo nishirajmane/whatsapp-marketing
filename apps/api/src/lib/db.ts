@@ -19,6 +19,9 @@ function fail(error: { message: string; code?: string }, context: string): never
     lastLogged.set(key, now);
     log.error('Database error', { context, code: error.code, message: error.message });
   }
+  if (error.message.startsWith('PLAN_LIMIT_CONTACTS')) {
+    throw new HttpError(402, 'PLAN_LIMIT_CONTACTS', error.message.replace(/^PLAN_LIMIT_CONTACTS:\s*/, ''));
+  }
   throw new HttpError(500, 'DB_ERROR', 'Database error');
 }
 

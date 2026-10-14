@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router'
 import { Controller, useFieldArray, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -15,8 +16,10 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
+import { useInvalidatePlan } from '@/hooks/usePlanUsage'
 import { useWorkspaceId } from '@/hooks/useWorkspace'
 import { getErrorMessage } from '@/lib/api'
+import { toastPlanLimit } from '@/lib/plan'
 import { addTagsToContacts, contactWriteError, OPT_IN_OPTIONS, removeTagsFromContacts } from '@/lib/contacts'
 import { DEFAULT_COUNTRY, formatPhone, normalizePhone } from '@/lib/phone'
 import { qk } from '@/lib/queryKeys'
@@ -83,6 +86,8 @@ type Props = {
 export function ContactFormSheet({ open, onOpenChange, contact, onSaved }: Props) {
   const ws = useWorkspaceId()
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const invalidatePlan = useInvalidatePlan()
   const [side, setSide] = useState<'right' | 'bottom'>('right')
   const {
     register,
@@ -148,10 +153,12 @@ export function ContactFormSheet({ open, onOpenChange, contact, onSaved }: Props
       void queryClient.invalidateQueries({ queryKey: qk.contacts(ws) })
       void queryClient.invalidateQueries({ queryKey: qk.contact(ws, id) })
       void queryClient.invalidateQueries({ queryKey: qk.conversations(ws) })
+      invalidatePlan()
       toast.success(contact ? 'Contact updated' : 'Contact added')
       onSaved?.(id)
       onOpenChange(false)
     } catch (err) {
+      if (toastPlanLimit(err, navigate)) return
       const friendly = contactWriteError(err)
       if (friendly?.includes('already exists')) setError('phone', { message: friendly })
       toast.error(friendly ?? getErrorMessage(err, 'Could not save the contact'))

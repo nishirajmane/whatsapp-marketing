@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -8,7 +9,9 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
+import { useInvalidatePlan } from '@/hooks/usePlanUsage'
 import { api } from '@/lib/api'
+import { toastPlanLimit } from '@/lib/plan'
 import { formatPhone, normalizePhone } from '@/lib/phone'
 import { campaignErrorMessage } from '../../campaignUtils'
 
@@ -21,6 +24,8 @@ const schema = z.object({
 })
 
 export function TestSendCard({ ensureSaved, disabledReason }: { ensureSaved: () => Promise<string | null>; disabledReason?: string | null }) {
+  const navigate = useNavigate()
+  const invalidatePlan = useInvalidatePlan()
   const {
     register,
     handleSubmit,
@@ -34,8 +39,10 @@ export function TestSendCard({ ensureSaved, disabledReason }: { ensureSaved: () 
       const id = await ensureSaved()
       if (!id) throw new Error('Save the draft before sending a test.')
       await api.campaigns.test(id, normalized.phone)
+      invalidatePlan()
       toast.success(`Test sent to ${formatPhone(normalized.phone)}`, { description: 'It should arrive on WhatsApp within a few seconds.' })
     } catch (err) {
+      if (toastPlanLimit(err, navigate)) return
       const m = campaignErrorMessage(err)
       toast.error(m.title, { description: m.description })
     }

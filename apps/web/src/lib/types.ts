@@ -140,6 +140,15 @@ export type TemplateComponent =
 
 // ───────────────────────── rows ─────────────────────────
 
+/** `GET /api/plan` (snake_case, same shape as the `plan_usage` RPC). `null` limit = unlimited. */
+export type PlanUsage = {
+  plan: 'trial' | 'pro'
+  messages_used: number
+  messages_limit: number | null
+  contacts_used: number
+  contacts_limit: number | null
+}
+
 export type Workspace = {
   id: UUID
   name: string

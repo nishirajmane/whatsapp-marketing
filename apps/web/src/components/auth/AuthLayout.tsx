@@ -25,9 +25,9 @@ export function AuthLayout({ title, description, children, footer, pageTitle }: 
   }, [pageTitle])
 
   return (
-    <div className="grid min-h-dvh bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+    <div className="grid min-h-dvh bg-background lg:h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:overflow-hidden">
       {/* form column */}
-      <div className="relative flex flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-8 sm:px-10">
+      <div className="relative flex flex-col px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-5 sm:px-10 lg:overflow-y-auto">
         <div className="flex items-center justify-between">
           <Link to="/login" className="rounded-md focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none" aria-label="Nudge">
             <Logo size={30} />
@@ -35,9 +35,9 @@ export function AuthLayout({ title, description, children, footer, pageTitle }: 
           <ThemeToggle />
         </div>
 
-        <main className="flex flex-1 items-center justify-center py-10">
+        <main className="flex flex-1 items-center justify-center py-6">
           <div className="w-full max-w-[400px] animate-fade-up">
-            <div className="mb-7 space-y-1.5">
+            <div className="mb-5 space-y-1.5">
               <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-[1.75rem]">{title}</h1>
               {description ? <p className="text-sm text-pretty text-muted-foreground">{description}</p> : null}
             </div>
@@ -53,7 +53,7 @@ export function AuthLayout({ title, description, children, footer, pageTitle }: 
       </div>
 
       {/* brand column — always dark (#0B141A) with solid green accents */}
-      <aside className="relative isolate overflow-hidden bg-[#0B141A] text-white lg:m-3 lg:rounded-3xl lg:ring-1 lg:ring-white/10">
+      <aside className="relative isolate hidden overflow-hidden bg-[#0B141A] text-white lg:m-3 lg:block lg:rounded-3xl lg:ring-1 lg:ring-white/10">
         <div
           aria-hidden
           className="absolute inset-0 -z-10 opacity-[0.14] [background-image:radial-gradient(#fff_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(to_bottom,black,transparent_80%)]"
@@ -74,7 +74,7 @@ export function AuthLayout({ title, description, children, footer, pageTitle }: 
               ))}
             </ul>
           </div>
-          <div className="flex justify-center px-6 pb-6 sm:px-14">
+          <div className="flex justify-center px-6 pb-6 sm:px-14 [@media(max-height:820px)]:hidden">
             <BrandIllustration />
           </div>
         </div>

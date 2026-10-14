@@ -12,6 +12,7 @@ import { requestLogger } from './middleware/requestLogger.js';
 import { campaignRoutes } from './routes/campaigns.js';
 import { mediaRoutes } from './routes/media.js';
 import { messageRoutes } from './routes/messages.js';
+import { planRoutes } from './routes/plan.js';
 import { templateRoutes } from './routes/templates.js';
 import { whatsappRoutes } from './routes/whatsapp.js';
 import { whatsappWebhook } from './webhooks/whatsapp.js';
@@ -69,6 +70,7 @@ api.route('/templates', templateRoutes);
 api.route('/messages', messageRoutes);
 api.route('/campaigns', campaignRoutes);
 api.route('/media', mediaRoutes);
+api.route('/plan', planRoutes);
 app.route('/api', api);
 
 // ───────────────────────── boot & shutdown ─────────────────────────

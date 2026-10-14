@@ -17,6 +17,7 @@ import { SidebarTrigger } from '@/components/ui/sidebar'
 import { useRouteHandle } from '@/hooks/useRouteHandle'
 import { cn } from '@/lib/utils'
 import { ConnectionPill } from './ConnectionPill'
+import { PlanPill } from './PlanPill'
 import { ThemeToggle } from './ThemeToggle'
 import { UserMenu } from './UserMenu'
 
@@ -81,6 +82,7 @@ export function TopBar() {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
+        <PlanPill />
         <ConnectionPill compact className="md:hidden" />
         <ConnectionPill className="hidden md:inline-flex" />
         <ThemeToggle className="hidden md:inline-flex" />

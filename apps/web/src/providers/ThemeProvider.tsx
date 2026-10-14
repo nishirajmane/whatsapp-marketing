@@ -18,7 +18,7 @@ function readStoredTheme(): Theme {
   } catch {
     /* storage blocked */
   }
-  return 'system'
+  return 'light'
 }
 
 function systemPrefersDark() {

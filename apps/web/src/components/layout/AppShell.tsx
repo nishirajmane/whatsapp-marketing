@@ -17,6 +17,7 @@ import { cn } from '@/lib/utils'
 import { WorkspaceProvider } from '@/providers/WorkspaceProvider'
 import { AppSidebar } from './AppSidebar'
 import { MobileTabBar } from './MobileTabBar'
+import { PlanBanner } from './PlanBanner'
 import { TopBar } from './TopBar'
 
 function readSidebarCookie(): boolean {
@@ -112,6 +113,7 @@ function ShellLayout() {
       >
         <TopBar />
         <WakingBanner />
+        <PlanBanner />
         <main
           id="main"
           className={cn(

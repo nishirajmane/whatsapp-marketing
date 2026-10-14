@@ -66,6 +66,7 @@ All `/api/*` require `Authorization: Bearer <supabase access_token>` and `x-work
 | Method | Path | Body | Returns |
 |---|---|---|---|
 | GET | `/health` | – | `{ ok, version, time }` |
+| GET | `/api/plan` | – | `{ plan: 'trial'\|'pro', messages_used, messages_limit \| null, contacts_used, contacts_limit \| null }` |
 | GET | `/internal/tick` | – | `{ ok }` (wakes worker; idempotent, public) |
 | GET | `/webhooks/whatsapp` | Meta verify (`hub.mode`, `hub.verify_token`, `hub.challenge`) | challenge text |
 | POST | `/webhooks/whatsapp` | Meta payload, verified with `X-Hub-Signature-256` | `200` fast |
@@ -81,6 +82,8 @@ All `/api/*` require `Authorization: Bearer <supabase access_token>` and `x-work
 | POST | `/api/campaigns/:id/cancel` | – | `{ campaign }` |
 | POST | `/api/campaigns/:id/test` | `{ phone }` | `{ ok, waMessageId }` |
 | GET | `/api/media/:mediaId` | – | binary stream (frontend fetches as blob with auth header) |
+
+Plan-limit errors (HTTP 402): `PLAN_LIMIT_MESSAGES` (send, campaign launch/test when the trial's 100 outbound messages would be exceeded) and `PLAN_LIMIT_CONTACTS` (creating/importing contacts beyond 50 on trial; raised by a DB trigger and mapped by the API).
 
 Webhook URL to configure in Meta App → WhatsApp → Configuration: `https://whatsapp-api.kynzora.co/webhooks/whatsapp`, subscribe to `messages` (and `message_template_status_update`).
 
@@ -114,6 +117,8 @@ META_WHATSAPP_WABA_ID=                   (optional)
 6. **Campaigns** – list with progress & rates; wizard (details → template + variable mapping → audience with live count → schedule/now → review + test send); detail page with realtime funnel (queued → sent → delivered → read → replied, failed) and recipients table; cancel.
 7. **Automations** – keyword auto-replies + welcome message (text or template), opt-in/opt-out keywords (STOP/START) handled automatically.
 8. **Settings** – WhatsApp connection (connect / refresh / disconnect, quality & tier), webhook URL + verify token, workspace (name, timezone, opt-out keywords/replies), profile, theme.
+
+**Plans.** `workspaces.plan` is `trial` (default: 100 outbound messages lifetime, 50 contacts) or `pro` ($50/month, unlimited platform usage; Meta's per-message fees are billed by Meta separately). Usage comes from the `plan_usage` RPC. The API blocks over-limit sends, rejects campaigns larger than the remaining allowance, and the worker skips recipients (`PLAN_LIMIT`) once the allowance runs out. Automation and opt-in/out auto-replies are never blocked but count toward usage. Payments are not integrated yet; the Upgrade button is a placeholder (`TODO(payments)`).
 
 ## 8. Design system
 

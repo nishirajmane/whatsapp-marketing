@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { requireAccount } from '../lib/accounts.js';
 import { ok, one } from '../lib/db.js';
 import { HttpError, notFound } from '../lib/errors.js';
+import { assertCanSend, getPlanUsage, remainingMessages } from '../lib/plan.js';
 import { buildTemplateOutbound, sendAndPersist, sendToMeta, type TemplateSource } from '../lib/messaging.js';
 import { supabase } from '../lib/supabase.js';
 import { SAMPLE_CONTACT, TemplateParamError } from '../lib/templateParams.js';
@@ -80,8 +81,21 @@ campaignRoutes.post('/:id/launch', async (c) => {
 
   const prepared = await supabase.rpc('prepare_campaign_recipients', { p_campaign: campaign.id });
   ok(prepared, 'prepareRecipients');
-  if (!prepared.data || Number(prepared.data) === 0) {
+  const total = Number(prepared.data ?? 0);
+  if (total === 0) {
     throw new HttpError(400, 'EMPTY_AUDIENCE', 'No eligible contacts match this audience');
+  }
+
+  const usage = await getPlanUsage(workspaceId, { fresh: true });
+  const remaining = remainingMessages(usage);
+  if (remaining !== null && total > remaining) {
+    // Roll back the prepared audience; the campaign stays a draft/scheduled as before.
+    await supabase.from('campaign_recipients').delete().eq('campaign_id', campaign.id).eq('status', 'queued');
+    throw new HttpError(
+      402,
+      'PLAN_LIMIT_MESSAGES',
+      `This campaign has ${total} recipients but your free trial has only ${remaining} message${remaining === 1 ? '' : 's'} left (${usage.messages_used} of ${usage.messages_limit} used). Shrink the audience or upgrade to Pro.`,
+    );
   }
 
   const snapshot: TemplateSnapshot = {
@@ -157,6 +171,7 @@ campaignRoutes.post('/:id/test', async (c) => {
   const { phone } = await parseBody(c, testSchema);
   const campaign = await loadCampaign(workspaceId, c.req.param('id'));
   const account = await requireAccount(workspaceId);
+  await assertCanSend(workspaceId, 1);
 
   const current = await loadTemplate(workspaceId, campaign.template_id);
   if (current && current.status !== 'APPROVED') {

@@ -2,12 +2,15 @@ import { useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import type { CountryCode } from 'libphonenumber-js'
 import { ArrowLeft, ArrowRight, Check, Upload } from 'lucide-react'
+import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
 import { ResponsiveDialog } from '@/components/shared/ResponsiveDialog'
 import { Button } from '@/components/ui/button'
+import { useInvalidatePlan, usePlanUsage } from '@/hooks/usePlanUsage'
 import { useWorkspaceId } from '@/hooks/useWorkspace'
 import { getErrorMessage } from '@/lib/api'
+import { toastPlanLimit } from '@/lib/plan'
 import { parseCsvFile } from '@/lib/csv'
 import { formatNumber } from '@/lib/format'
 import { DEFAULT_COUNTRY } from '@/lib/phone'
@@ -33,7 +36,7 @@ const VISIBLE_STEPS: { id: Step; label: string }[] = [
   { id: 'preview', label: 'Review' },
 ]
 
-const EMPTY_RESULT: ImportResult = { created: 0, updated: 0, skipped: 0, invalid: 0, failed: 0 }
+const EMPTY_RESULT: ImportResult = { created: 0, updated: 0, skipped: 0, invalid: 0, failed: 0, planLimited: 0 }
 
 function Stepper({ step }: { step: Step }) {
   const idx = step === 'importing' || step === 'done' ? VISIBLE_STEPS.length : VISIBLE_STEPS.findIndex((s) => s.id === step)
@@ -62,6 +65,9 @@ function Stepper({ step }: { step: Step }) {
 export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
   const ws = useWorkspaceId()
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
+  const { contactsRemaining } = usePlanUsage()
+  const invalidatePlan = useInvalidatePlan()
   const [step, setStep] = useState<Step>('upload')
   const [file, setFile] = useState<File | null>(null)
   const [parsing, setParsing] = useState(false)
@@ -136,20 +142,30 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
     try {
       const result = await runImport(ws, prepared, options, {
         signal: controller.signal,
+        maxNewContacts: contactsRemaining,
         onProgress: (done, r) => setProgress({ done, result: r }),
       })
       setProgress((p) => ({ ...p, result }))
       setCancelled(controller.signal.aborted)
       setStep('done')
-      if (!controller.signal.aborted) toast.success(`Imported ${formatNumber(result.created + result.updated)} contacts`)
+      if (!controller.signal.aborted) {
+        toast.success(`Imported ${formatNumber(result.created + result.updated)} contacts`)
+        if (result.planLimited > 0) {
+          toast.warning(`${formatNumber(result.planLimited)} contacts skipped (plan limit)`, {
+            description: 'The free trial includes up to 50 contacts.',
+            action: { label: 'Upgrade', onClick: () => navigate('/settings?tab=plan') },
+          })
+        }
+      }
     } catch (err) {
-      toast.error(getErrorMessage(err, 'Import failed'))
+      if (!toastPlanLimit(err, navigate)) toast.error(getErrorMessage(err, 'Import failed'))
       setCancelled(true)
       setStep('done')
     } finally {
       abortRef.current = null
       void queryClient.invalidateQueries({ queryKey: qk.contacts(ws) })
       void queryClient.invalidateQueries({ queryKey: qk.tags(ws) })
+      invalidatePlan()
     }
   }
 
@@ -253,7 +269,7 @@ export function ImportDialog({ open, onOpenChange }: { open: boolean; onOpenChan
         />
       ) : null}
       {step === 'options' ? <OptionsStep options={options} onChange={setOptions} /> : null}
-      {step === 'preview' && prepared ? <PreviewStep prepared={prepared} options={options} /> : null}
+      {step === 'preview' && prepared ? <PreviewStep prepared={prepared} options={options} newSlots={contactsRemaining} /> : null}
       {step === 'importing' && prepared ? <ProgressStep done={progress.done} total={prepared.rows.length} result={progress.result} /> : null}
       {step === 'done' ? <SummaryStep result={progress.result} invalid={prepared?.invalid ?? []} cancelled={cancelled} /> : null}
     </ResponsiveDialog>

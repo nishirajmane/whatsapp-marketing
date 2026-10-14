@@ -1,3 +1,4 @@
+import { useInvalidatePlan } from '@/hooks/usePlanUsage'
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -32,6 +33,7 @@ export function Composer({ conversationId, contact, onOpenTemplate, retryRef }: 
   const { whatsapp } = useWorkspace()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const invalidatePlan = useInvalidatePlan()
   const cache = useMessageCache(conversationId)
   const [text, setText] = useState(() => drafts.get(conversationId) ?? '')
   const ref = useRef<HTMLTextAreaElement>(null)
@@ -88,6 +90,7 @@ export function Composer({ conversationId, contact, onOpenTemplate, retryRef }: 
     try {
       const { message } = await api.messages.send({ contactId: contact.id, type: 'text', text: trimmed })
       cache.upsert(message, temp.id)
+      invalidatePlan()
       patchConversationCaches(queryClient, ws, conversationId, {
         last_message_at: message.created_at,
         last_message_preview: trimmed.slice(0, 160),

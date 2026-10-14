@@ -36,7 +36,8 @@ export type Prepared = {
   duplicatesInFile: number
 }
 
-export type ImportResult = { created: number; updated: number; skipped: number; invalid: number; failed: number }
+/** `planLimited`: new contacts not imported because the plan's contact limit was reached. */
+export type ImportResult = { created: number; updated: number; skipped: number; invalid: number; failed: number; planLimited: number }
 
 const PHONE_HEADER = /(phone|mobile|whats\s*app|wa\s*number|msisdn|cell|contact\s*no|number|tel)/i
 const NAME_HEADER = /^(full\s*name|name|contact\s*name|customer(\s*name)?|first\s*name)$/i
@@ -146,9 +147,21 @@ export async function runImport(
   ws: string,
   prepared: Prepared,
   options: ImportOptions,
-  { onProgress, signal }: { onProgress: (done: number, result: ImportResult) => void; signal: AbortSignal },
+  {
+    onProgress,
+    signal,
+    maxNewContacts = null,
+  }: { onProgress: (done: number, result: ImportResult) => void; signal: AbortSignal; maxNewContacts?: number | null },
 ): Promise<ImportResult> {
-  const result: ImportResult = { created: 0, updated: 0, skipped: prepared.duplicatesInFile, invalid: prepared.invalid.length, failed: 0 }
+  const result: ImportResult = {
+    created: 0,
+    updated: 0,
+    skipped: prepared.duplicatesInFile,
+    invalid: prepared.invalid.length,
+    failed: 0,
+    planLimited: 0,
+  }
+  let slots = maxNewContacts // remaining new-contact slots (null = unlimited)
   const status: OptInStatus = options.consent ? 'opted_in' : 'pending'
   const now = new Date().toISOString()
   let done = 0
@@ -185,6 +198,13 @@ export async function runImport(
           opted_in_at: !keepStatus && status === 'opted_in' ? (ex.opted_in_at ?? now) : ex.opted_in_at,
         })
       } else {
+        if (slots !== null) {
+          if (slots <= 0) {
+            result.planLimited++
+            continue
+          }
+          slots--
+        }
         payload.push({
           workspace_id: ws,
           phone: r.phone,

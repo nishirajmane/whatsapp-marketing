@@ -46,7 +46,7 @@ export function normalizeAudience(a: Partial<Audience> | null | undefined): Audi
 }
 
 /** Friendly copy for API errors returned by launch/test/cancel. */
-export function campaignErrorMessage(err: unknown): { title: string; description: string; action?: 'settings' | 'template' | 'audience' | 'reload' } {
+export function campaignErrorMessage(err: unknown): { title: string; description: string; action?: 'settings' | 'template' | 'audience' | 'reload' | 'plan' } {
   if (err instanceof ApiError) {
     switch (err.code) {
       case 'EMPTY_AUDIENCE':
@@ -65,6 +65,8 @@ export function campaignErrorMessage(err: unknown): { title: string; description
         return { title: 'WhatsApp not connected', description: 'Connect your WhatsApp number in Settings first.', action: 'settings' }
       case 'INVALID_STATUS':
         return { title: 'Campaign already changed', description: `${err.message}. Reload to see its latest status.`, action: 'reload' }
+      case 'PLAN_LIMIT_MESSAGES':
+        return { title: 'Trial message limit', description: err.message, action: 'plan' }
       case 'VALIDATION_ERROR':
         return { title: 'Check your input', description: err.message }
     }

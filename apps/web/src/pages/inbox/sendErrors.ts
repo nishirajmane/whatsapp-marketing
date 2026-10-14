@@ -1,6 +1,7 @@
 import { toast } from 'sonner'
 
 import { ApiError, getErrorMessage } from '@/lib/api'
+import { toastPlanLimit } from '@/lib/plan'
 
 export type SendErrorHandlers = {
   navigate: (to: string) => void
@@ -12,6 +13,7 @@ export type SendErrorHandlers = {
 export const NOT_STORED_CODES = new Set([
   'WINDOW_CLOSED',
   'OPTED_OUT',
+  'PLAN_LIMIT_MESSAGES',
   'WHATSAPP_NOT_CONNECTED',
   'VALIDATION_ERROR',
   'INVALID_VARIABLES',
@@ -26,6 +28,7 @@ export const NOT_STORED_CODES = new Set([
 
 /** Toast a friendly message for a failed send (`api.messages.send`). */
 export function toastSendError(err: unknown, { navigate, onWindowClosed }: SendErrorHandlers) {
+  if (toastPlanLimit(err, navigate)) return
   const code = err instanceof ApiError ? err.code : ''
   switch (code) {
     case 'WINDOW_CLOSED':

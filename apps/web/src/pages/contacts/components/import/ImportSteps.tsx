@@ -295,7 +295,7 @@ export function OptionsStep({ options, onChange }: { options: ImportOptions; onC
 
 // ───────────────────────── 4. preview ─────────────────────────
 
-export function PreviewStep({ prepared, options }: { prepared: Prepared; options: ImportOptions }) {
+export function PreviewStep({ prepared, options, newSlots = null }: { prepared: Prepared; options: ImportOptions; newSlots?: number | null }) {
   const { byId } = useTags()
   const first = prepared.rows.slice(0, 5)
   const attrKeys = Array.from(new Set(first.flatMap((r) => Object.keys(r.attributes)))).slice(0, 2)
@@ -307,6 +307,19 @@ export function PreviewStep({ prepared, options }: { prepared: Prepared; options
         <Stat label="Invalid phone" value={prepared.invalid.length} tone={prepared.invalid.length ? 'destructive' : 'muted'} />
         <Stat label="Duplicates in file" value={prepared.duplicatesInFile} tone="muted" />
       </div>
+
+      {newSlots !== null ? (
+        <div role="status" className="rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm">
+          <span className="font-medium">
+            {formatNumber(Math.min(prepared.rows.length, newSlots))} of {formatNumber(prepared.rows.length)} rows will be imported
+          </span>
+          <span className="text-muted-foreground">
+            {' '}
+            — your free trial has room for {formatNumber(newSlots)} more new contact{newSlots === 1 ? '' : 's'}.
+            {prepared.rows.length > newSlots ? ' Remaining new rows are skipped (plan limit); existing contacts can still be updated.' : ''}
+          </span>
+        </div>
+      ) : null}
 
       {prepared.invalid.length ? (
         <div className="flex flex-col gap-2 rounded-xl border border-destructive/25 bg-destructive/5 p-3 sm:flex-row sm:items-center">
@@ -423,6 +436,9 @@ export function SummaryStep({ result, invalid, cancelled }: { result: ImportResu
     { label: 'Created', value: result.created, icon: UserPlus, className: 'text-success bg-success/10' },
     { label: 'Updated', value: result.updated, icon: UserCheck, className: 'text-info bg-info/10' },
     { label: 'Skipped', value: result.skipped, icon: UserX, className: 'text-muted-foreground bg-muted' },
+    ...(result.planLimited > 0
+      ? [{ label: 'Plan limit', value: result.planLimited, icon: AlertTriangle, className: 'text-warning bg-warning/10' }]
+      : []),
     { label: 'Invalid', value: result.invalid, icon: AlertTriangle, className: 'text-destructive bg-destructive/10' },
   ]
   return (

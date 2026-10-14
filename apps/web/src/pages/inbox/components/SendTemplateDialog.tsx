@@ -1,3 +1,4 @@
+import { useInvalidatePlan } from '@/hooks/usePlanUsage'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -91,6 +92,7 @@ export function SendTemplateDialog({ open, onOpenChange, conversationId, contact
   const { whatsapp } = useWorkspace()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const invalidatePlan = useInvalidatePlan()
   const cache = useMessageCache(conversationId)
   const templates = useApprovedTemplates({ enabled: open })
   const [template, setTemplate] = useState<Template | null>(null)
@@ -129,6 +131,7 @@ export function SendTemplateDialog({ open, onOpenChange, conversationId, contact
         variables: cleanMapping(mapping),
       })
       cache.upsert(message)
+      invalidatePlan()
       patchConversationCaches(queryClient, ws, conversationId, {
         last_message_at: message.created_at,
         last_message_preview: (message.body ?? `[template]`).slice(0, 160),

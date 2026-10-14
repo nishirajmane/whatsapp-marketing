@@ -38,7 +38,7 @@
     <script>
       ;(function () {
         try {
-          var t = localStorage.getItem('nudge-theme') || localStorage.getItem('kynzora-theme') || 'system'
+          var t = localStorage.getItem('nudge-theme') || localStorage.getItem('kynzora-theme') || 'light'
           var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
           var root = document.documentElement
           if (dark) root.classList.add('dark')

@@ -10,6 +10,7 @@ import { rows } from './lib/db.js';
 import { errText, log } from './lib/logger.js';
 import { buildTemplateOutbound, describeSendError, persistOutbound, sendToMeta, type Outbound } from './lib/messaging.js';
 import { MetaError } from './lib/meta.js';
+import { clampToRemaining, getPlanUsage, remainingMessages } from './lib/plan.js';
 import { supabase } from './lib/supabase.js';
 import { TemplateParamError } from './lib/templateParams.js';
 import { CONTACT_COLUMNS, type CampaignRow, type ContactRow, type RecipientRow } from './types.js';
@@ -203,10 +204,24 @@ export class CampaignWorker {
     }
 
     const tasks: Array<() => Promise<void>> = [];
+    const allowance = new Map<string, number | null>(); // workspace -> messages still allowed this tick
     for (const [campaignId, recipients] of byCampaign) {
       const ctx = await this.loadContext(campaignId, recipients);
       if (!ctx) continue;
-      for (const r of recipients) tasks.push(() => this.sendOne(ctx, r));
+      const workspaceId = ctx.campaign.workspace_id;
+      if (!allowance.has(workspaceId)) {
+        const remaining = await getPlanUsage(workspaceId, { fresh: true })
+          .then(remainingMessages)
+          .catch(() => null); // fail open: never strand a campaign on a transient usage lookup
+        allowance.set(workspaceId, remaining);
+      }
+      const left = allowance.get(workspaceId) ?? null;
+      const allowed = clampToRemaining(recipients.length, left);
+      if (left !== null) allowance.set(workspaceId, left - allowed);
+      const toSend = recipients.slice(0, allowed);
+      const over = recipients.slice(allowed);
+      if (over.length > 0) await this.skipForPlanLimit(campaignId, over.map((r) => r.id));
+      for (const r of toSend) tasks.push(() => this.sendOne(ctx, r));
     }
     await runPool(tasks, CONCURRENCY, (task) => task());
     return claimed.length;
@@ -271,6 +286,14 @@ export class CampaignWorker {
     }
     const contacts = new Map((contactRes.data as ContactRow[]).map((c) => [c.id, c]));
     return { campaign, account, contacts, aborted: false };
+  }
+
+  /** Trial limit reached: skip this recipient batch and everything still queued for the campaign. */
+  private async skipForPlanLimit(campaignId: string, claimedIds: string[]): Promise<void> {
+    const patch = { status: 'skipped', error_code: 'PLAN_LIMIT', error_message: 'Trial message limit reached' };
+    await supabase.from('campaign_recipients').update(patch).in('id', claimedIds).eq('status', 'sending');
+    await supabase.from('campaign_recipients').update(patch).eq('campaign_id', campaignId).eq('status', 'queued');
+    log.warn('trial message limit reached; skipped recipients', { campaignId });
   }
 
   private async release(ids: string[], status: 'queued' | 'skipped'): Promise<void> {

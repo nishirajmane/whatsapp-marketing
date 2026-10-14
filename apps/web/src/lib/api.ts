@@ -15,6 +15,7 @@ import { supabase } from './supabase'
 import type {
   Campaign,
   Message,
+  PlanUsage,
   Template,
   TemplateCategory,
   TemplateComponent,
@@ -47,7 +48,7 @@ export function isColdStartError(error: unknown): boolean {
 
 /**
  * Error codes returned by the API (`error.code`). Branch on these for business logic.
- * 409: WINDOW_CLOSED, OPTED_OUT, INVALID_STATUS, PHONE_IN_USE · 429: RATE_LIMITED · 403: FORBIDDEN
+ * 402: PLAN_LIMIT_MESSAGES, PLAN_LIMIT_CONTACTS · 409: WINDOW_CLOSED, OPTED_OUT, INVALID_STATUS, PHONE_IN_USE · 429: RATE_LIMITED · 403: FORBIDDEN
  */
 export type ApiErrorCode =
   | 'UNAUTHENTICATED'
@@ -61,6 +62,8 @@ export type ApiErrorCode =
   | 'TEMPLATE_REQUIRED'
   | 'INVALID_STATUS'
   | 'PHONE_IN_USE'
+  | 'PLAN_LIMIT_MESSAGES'
+  | 'PLAN_LIMIT_CONTACTS'
   | 'RATE_LIMITED'
   | 'NOT_FOUND'
   | 'NETWORK_ERROR'
@@ -76,6 +79,8 @@ const CODE_MESSAGES: Partial<Record<ApiErrorCode, string>> = {
   WINDOW_CLOSED: 'The 24-hour window has closed. Send an approved template instead.',
   OPTED_OUT: 'This contact has opted out of messages.',
   PHONE_IN_USE: 'This WhatsApp number is already connected to another workspace.',
+  PLAN_LIMIT_MESSAGES: 'You’ve used all the messages in your free trial. Upgrade to Pro to keep sending.',
+  PLAN_LIMIT_CONTACTS: 'You’ve reached the free trial limit of 50 contacts. Upgrade to Pro for unlimited contacts.',
 }
 
 /** Best-effort human message for any thrown value (for toasts). */
@@ -211,6 +216,9 @@ export type SendMessageInput =
 export const api = {
   /** Public. Also useful to wake the server early (cold start). */
   health: (signal?: AbortSignal) => apiRequest<HealthResponse>('/health', { public: true, signal, timeout: 75_000 }),
+
+  /** Current workspace plan + usage. */
+  getPlan: (signal?: AbortSignal) => apiRequest<PlanUsage>('/api/plan', { signal }),
 
   whatsapp: {
     getAccount: (signal?: AbortSignal) => apiRequest<WhatsAppAccountResponse>('/api/whatsapp/account', { signal }),

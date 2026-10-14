@@ -4,6 +4,8 @@ import { CalendarClock, Check, CircleAlert, Coins, FileText, Pencil, Type, Users
 import { Checkbox } from '@/components/animate-ui/components/radix/checkbox'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { TagBadge } from '@/components/shared/TagBadge'
+import { Link } from 'react-router'
+
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatNumber, plural } from '@/lib/format'
@@ -64,6 +66,7 @@ export function StepReview({
   confirmed,
   onConfirmedChange,
   workspaceName,
+  planWarning,
 }: {
   state: WizardState
   template: Template | null | undefined
@@ -80,6 +83,8 @@ export function StepReview({
   confirmed: boolean
   onConfirmedChange: (v: boolean) => void
   workspaceName: string
+  /** Shown when the audience exceeds the trial's remaining messages (Launch is disabled by the checklist). */
+  planWarning?: string | null
 }) {
   const selectedTags = (tags ?? []).filter((t) => state.audience.tag_ids.includes(t.id))
   const bodyNames = template ? templatePlaceholders(template.components).body : []
@@ -172,6 +177,14 @@ export function StepReview({
           <h2 id="compliance-title" className="mb-3 text-base font-semibold tracking-tight">
             Compliance checklist
           </h2>
+          {planWarning ? (
+            <div role="alert" className="mb-3 flex flex-col items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
+              <p>{planWarning}</p>
+              <Button asChild size="sm" variant="outline">
+                <Link to="/settings?tab=plan">View plan & upgrade</Link>
+              </Button>
+            </div>
+          ) : null}
           <ul className="space-y-2">
             {checklist.map((item) => (
               <li key={item.label} className="flex items-start gap-2.5 text-sm">

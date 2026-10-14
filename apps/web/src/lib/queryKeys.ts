@@ -10,6 +10,7 @@ export const qk = {
   whatsappAccount: (wsId: string | null) => ['whatsapp-account', wsId] as const,
   whatsappAccountDb: (wsId: string | null) => ['whatsapp-account-db', wsId] as const,
   profile: (userId: string | undefined) => ['profile', userId] as const,
+  plan: (wsId: string | null) => ['plan', wsId] as const,
   inboxUnread: (wsId: string | null) => ['inbox-unread', wsId] as const,
 
   // resources (pages)

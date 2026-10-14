@@ -1,3 +1,4 @@
+import { useInvalidatePlan, usePlanUsage } from '@/hooks/usePlanUsage'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -84,6 +85,8 @@ export function CampaignWizard({
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { workspace, workspaceId, whatsapp } = useWorkspace()
+  const { messagesRemaining, usage: planUsage } = usePlanUsage()
+  const invalidatePlan = useInvalidatePlan()
   const timeZone = workspace?.timezone || 'UTC'
   const [params, setParams] = useSearchParams()
 
@@ -277,6 +280,11 @@ export function CampaignWizard({
     { label: state.schedule.mode === 'now' ? 'Sends immediately' : 'Schedule is at least 5 minutes ahead', ok: !schedIssue, detail: schedIssue ?? undefined },
     { label: 'WhatsApp number connected', ok: whatsapp.isConnected, detail: whatsapp.isConnected ? undefined : 'Connect it in Settings → WhatsApp.' },
   ]
+  const overPlan =
+    messagesRemaining !== null && typeof count.data === 'number' && count.data > messagesRemaining
+      ? `This audience has ${formatNumber(count.data)} recipients but your free trial has only ${formatNumber(messagesRemaining)} message${messagesRemaining === 1 ? '' : 's'} left (${planUsage?.messages_used ?? 0} of ${planUsage?.messages_limit ?? 100} used). Shrink the audience or upgrade to Pro to launch.`
+      : null
+  if (overPlan) checklist.push({ label: 'Within your plan’s message allowance', ok: false, detail: 'Trial limit would be exceeded.' })
   const canLaunch = checklist.every((c) => c.ok) && confirmed && !launching
 
   const launch = async () => {
@@ -292,6 +300,7 @@ export function CampaignWizard({
         void queryClient.invalidateQueries({ queryKey: qk.campaigns(workspaceId) })
         void queryClient.invalidateQueries({ queryKey: qk.dashboard(workspaceId) })
       }
+      invalidatePlan()
       toast.success(campaign.status === 'scheduled' ? `Scheduled for ${formatInZone(campaign.scheduled_at, timeZone)}` : 'Campaign launched', {
         description: `${formatNumber(campaign.total_recipients)} recipients`,
       })
@@ -337,11 +346,12 @@ export function CampaignWizard({
                     variant="outline"
                     onClick={() => {
                       if (errorAction === 'settings') navigate('/settings?tab=whatsapp')
+                      else if (errorAction === 'plan') navigate('/settings?tab=plan')
                       else if (errorAction === 'reload') window.location.reload()
                       else setStep(errorAction)
                     }}
                   >
-                    {errorAction === 'settings' ? 'Open Settings' : errorAction === 'reload' ? 'Reload' : `Go to ${errorAction}`}
+                    {errorAction === 'settings' ? 'Open Settings' : errorAction === 'plan' ? 'Upgrade to Pro' : errorAction === 'reload' ? 'Reload' : `Go to ${errorAction}`}
                   </Button>
                 ) : null}
               </AlertDescription>
@@ -413,6 +423,7 @@ export function CampaignWizard({
                   confirmed={confirmed}
                   onConfirmedChange={setConfirmed}
                   workspaceName={workspace?.name ?? 'your business'}
+                  planWarning={overPlan}
                 />
               )}
             </motion.div>

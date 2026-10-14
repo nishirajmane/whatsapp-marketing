@@ -15,10 +15,12 @@ import {
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { DataTablePagination } from '@/components/shared/DataTablePagination'
 import { EmptyState } from '@/components/shared/EmptyState'
+import { ContactLimitTooltip } from '@/components/shared/ContactLimitTooltip'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { useTags } from '@/hooks/useTags'
+import { usePlanUsage } from '@/hooks/usePlanUsage'
 import { useWorkspaceId } from '@/hooks/useWorkspace'
 import { getErrorMessage } from '@/lib/api'
 import { addTagsToContacts, optInPatch, removeTagsFromContacts } from '@/lib/contacts'
@@ -57,6 +59,8 @@ export default function ContactsPage() {
   const { byId: tagsById } = useTags()
   const [params, setParams] = useSearchParams()
   const addIcon = useAnimatedIcon()
+  const { contactsRemaining } = usePlanUsage()
+  const atContactLimit = contactsRemaining === 0
 
   const [filters, setFilters] = useState<ContactFilters>(EMPTY_FILTERS)
   const [sort, setSort] = useState<ContactSort>('created_at')
@@ -169,15 +173,18 @@ export default function ContactsPage() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <Button
-        {...addIcon.handlers}
-        onClick={() => {
-          setEditing(null)
-          setFormOpen(true)
-        }}
-      >
-        <PlusIcon ref={addIcon.ref} size={16} className="flex items-center" /> Add contact
-      </Button>
+      <ContactLimitTooltip active={atContactLimit}>
+        <Button
+          {...addIcon.handlers}
+          disabled={atContactLimit}
+          onClick={() => {
+            setEditing(null)
+            setFormOpen(true)
+          }}
+        >
+          <PlusIcon ref={addIcon.ref} size={16} className="flex items-center" /> Add contact
+        </Button>
+      </ContactLimitTooltip>
     </>
   )
 
@@ -207,15 +214,18 @@ export default function ContactsPage() {
             <Button onClick={() => setImportOpen(true)}>
               <FileUp /> Import CSV
             </Button>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setEditing(null)
-                setFormOpen(true)
-              }}
-            >
-              Add contact
-            </Button>
+            <ContactLimitTooltip active={atContactLimit}>
+              <Button
+                variant="outline"
+                disabled={atContactLimit}
+                onClick={() => {
+                  setEditing(null)
+                  setFormOpen(true)
+                }}
+              >
+                Add contact
+              </Button>
+            </ContactLimitTooltip>
             <Button variant="ghost" onClick={downloadSample}>
               <Download /> Sample CSV
             </Button>

@@ -2,6 +2,7 @@ import type { ActiveAccount } from './accounts.js';
 import { isUniqueViolation, one } from './db.js';
 import { HttpError } from './errors.js';
 import { MetaError, sendMessage } from './meta.js';
+import { invalidatePlanUsage } from './plan.js';
 import { supabase } from './supabase.js';
 import { buildTemplateComponents, type ContactData, type SendComponent, type TemplateComponent, type VariableMapping } from './templateParams.js';
 import type { MessageRow } from '../types.js';
@@ -74,6 +75,7 @@ export interface PersistOutboundParams extends SendContext {
 /** Insert an outbound message row (and its conversation, if needed) so it shows in the inbox. */
 export async function persistOutbound(p: PersistOutboundParams): Promise<MessageRow> {
   const { target, outbound } = p;
+  invalidatePlanUsage(target.workspaceId);
   const conversationId = await ensureConversation(target.workspaceId, target.contactId);
   const now = new Date().toISOString();
 
@@ -101,6 +103,7 @@ export async function persistOutbound(p: PersistOutboundParams): Promise<Message
     })
     .select('*')
     .single();
+  invalidatePlanUsage(target.workspaceId);
 
   if (res.error) {
     // wamid already stored (e.g. retried persist): return the existing row rather than failing the send.
