@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, ArrowLeft, Ban, CopyPlus, FileText, Languages, SearchX, Tags, Trash2, Users } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Ban, CopyPlus, FileText, Languages, Pause, SearchX, Tags, Trash2, Users } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
@@ -25,6 +25,7 @@ import { CATEGORY_INFO, languageLabel, useTemplates } from '@/pages/templates/us
 import { campaignErrorMessage, formatInZone } from './campaignUtils'
 import { CampaignFunnel } from './components/detail/CampaignFunnel'
 import { CampaignTimeline } from './components/detail/CampaignTimeline'
+import { PauseResumeButton } from './components/PauseResumeButton'
 import { RecipientsTable } from './components/detail/RecipientsTable'
 import { useCampaign, useCancelCampaign, useDeleteCampaign, useDuplicateCampaign, useTagOptions } from './useCampaigns'
 import { isHttpsUrl } from './wizard/wizardModel'
@@ -191,13 +192,15 @@ export default function CampaignDetailPage() {
     )
   if (c.status === 'draft') return <Navigate to={`/campaigns/${c.id}/edit`} replace />
 
-  const canCancel = c.status === 'scheduled' || c.status === 'sending'
+  const canCancel = c.status === 'scheduled' || c.status === 'sending' || c.status === 'paused'
   const subtitle =
     c.status === 'scheduled'
       ? `Scheduled for ${formatInZone(c.scheduled_at, timeZone)}`
       : c.status === 'sending'
         ? `Sending to ${formatNumber(c.total_recipients)} recipients`
-        : c.description || `${formatNumber(c.total_recipients)} recipients`
+        : c.status === 'paused'
+          ? `Paused with ${formatNumber(c.total_recipients)} recipients`
+          : c.description || `${formatNumber(c.total_recipients)} recipients`
 
   const runDuplicate = () =>
     toast.promise(duplicate.mutateAsync(c), {
@@ -226,6 +229,7 @@ export default function CampaignDetailPage() {
         description={subtitle}
         actions={
           <>
+            <PauseResumeButton campaign={c} />
             {canCancel ? (
               <Button variant="destructive" onClick={() => setConfirmCancel(true)}>
                 <Ban /> Cancel
@@ -244,6 +248,14 @@ export default function CampaignDetailPage() {
       />
 
       <div className="flex flex-col gap-6">
+        {c.status === 'paused' ? (
+          <Alert className="border-warning/40 bg-warning/5">
+            <Pause />
+            <AlertTitle>Paused</AlertTitle>
+            <AlertDescription>Paused — sending resumes when you resume.</AlertDescription>
+          </Alert>
+        ) : null}
+
         {c.status === 'failed' ? (
           <Alert variant="destructive" className="border-destructive/30 bg-destructive/5">
             <AlertTriangle />

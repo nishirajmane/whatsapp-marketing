@@ -6,7 +6,7 @@ import { useWorkspaceId } from '@/hooks/useWorkspace'
 import { api } from '@/lib/api'
 import { qk } from '@/lib/queryKeys'
 import { supabase } from '@/lib/supabase'
-import type { Audience, Campaign, Contact, Tag, VariableMapping } from '@/lib/types'
+import type { Audience, Campaign, CampaignStatus, Contact, Tag, VariableMapping } from '@/lib/types'
 import { normalizeAudience } from './campaignUtils'
 
 export const CAMPAIGN_COLUMNS =
@@ -173,6 +173,51 @@ export function useCancelCampaign() {
     },
   })
 }
+
+/**
+ * Pause (sending/scheduled → paused) or resume (paused → sending/scheduled).
+ * Optimistic: the status flips in every cached list and the detail view at once,
+ * rolls back on error, and reconciles with the server's campaign on success.
+ */
+function useTogglePause(action: 'pause' | 'resume') {
+  const ws = useWorkspaceId()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (c: Campaign) => (action === 'pause' ? api.campaigns.pause(c.id) : api.campaigns.resume(c.id)),
+    onMutate: async (c) => {
+      await queryClient.cancelQueries({ queryKey: qk.campaigns(ws) })
+      await queryClient.cancelQueries({ queryKey: qk.campaign(ws, c.id) })
+      const previousLists = queryClient.getQueriesData<CampaignWithTemplate[]>({ queryKey: qk.campaigns(ws) })
+      const previousDetail = queryClient.getQueryData<Campaign>(qk.campaign(ws, c.id))
+      // Resume guess: a campaign that never started goes back to scheduled; the server reply corrects it.
+      const nextStatus: CampaignStatus = action === 'pause' ? 'paused' : c.started_at ? 'sending' : 'scheduled'
+      queryClient.setQueriesData<CampaignWithTemplate[]>({ queryKey: qk.campaigns(ws) }, (old) =>
+        Array.isArray(old) ? old.map((r) => (r.id === c.id ? { ...r, status: nextStatus } : r)) : old,
+      )
+      queryClient.setQueryData<Campaign>(qk.campaign(ws, c.id), (old) => (old ? { ...old, status: nextStatus } : old))
+      return { previousLists, previousDetail, id: c.id }
+    },
+    onError: (_err, _c, ctx) => {
+      if (!ctx) return
+      for (const [key, data] of ctx.previousLists) queryClient.setQueryData(key, data)
+      queryClient.setQueryData(qk.campaign(ws, ctx.id), ctx.previousDetail)
+    },
+    onSuccess: ({ campaign }) => {
+      queryClient.setQueryData(qk.campaign(ws, campaign.id), normalize(campaign))
+      queryClient.setQueriesData<CampaignWithTemplate[]>({ queryKey: qk.campaigns(ws) }, (old) =>
+        Array.isArray(old) ? old.map((r) => (r.id === campaign.id ? normalize({ ...r, ...campaign, template: r.template }) : r)) : old,
+      )
+    },
+    onSettled: (_data, _err, c) => {
+      void queryClient.invalidateQueries({ queryKey: qk.campaigns(ws) })
+      void queryClient.invalidateQueries({ queryKey: qk.campaign(ws, c.id) })
+      void queryClient.invalidateQueries({ queryKey: qk.campaignRecipients(ws, c.id) })
+    },
+  })
+}
+
+export const usePauseCampaign = () => useTogglePause('pause')
+export const useResumeCampaign = () => useTogglePause('resume')
 
 // ───────────────────────── wizard lookups ─────────────────────────
 

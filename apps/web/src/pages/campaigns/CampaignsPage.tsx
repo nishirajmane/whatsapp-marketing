@@ -21,6 +21,7 @@ import { cn } from '@/lib/utils'
 import { campaignProgress, campaignRates, pct } from './campaignUtils'
 import { CampaignActionsMenu } from './components/CampaignActionsMenu'
 import { CampaignProgressBar } from './components/CampaignProgressBar'
+import { PauseResumeButton } from './components/PauseResumeButton'
 import { useCampaignList, useDeleteCampaign, type CampaignWithTemplate } from './useCampaigns'
 
 const TABS: { value: string; label: string; statuses: CampaignStatus[] | null }[] = [
@@ -28,6 +29,7 @@ const TABS: { value: string; label: string; statuses: CampaignStatus[] | null }[
   { value: 'drafts', label: 'Drafts', statuses: ['draft'] },
   { value: 'scheduled', label: 'Scheduled', statuses: ['scheduled'] },
   { value: 'sending', label: 'Sending', statuses: ['sending'] },
+  { value: 'paused', label: 'Paused', statuses: ['paused'] },
   { value: 'completed', label: 'Completed', statuses: ['completed'] },
 ]
 
@@ -115,7 +117,10 @@ function CampaignsTable({ rows, onOpen, onDelete }: { rows: CampaignWithTemplate
                 </TableCell>
                 <TableCell className={cn('text-right font-numeric', c.failed_count > 0 && 'text-destructive')}>{formatNumber(c.failed_count)}</TableCell>
                 <TableCell className="pr-4" onClick={(e) => e.stopPropagation()}>
-                  <CampaignActionsMenu campaign={c} onDelete={onDelete} />
+                  <div className="flex items-center justify-end gap-1">
+                    <PauseResumeButton campaign={c} compact />
+                    <CampaignActionsMenu campaign={c} onDelete={onDelete} />
+                  </div>
                 </TableCell>
               </TableRow>
             )
@@ -147,6 +152,7 @@ function CampaignCards({ rows, onDelete }: { rows: CampaignWithTemplate[]; onDel
               </div>
               <div className="relative z-10 -mt-1 -mr-1.5 flex items-center gap-1">
                 <StatusBadge kind="campaign" status={c.status} size="sm" />
+                <PauseResumeButton campaign={c} compact />
                 <CampaignActionsMenu campaign={c} onDelete={onDelete} />
               </div>
             </div>

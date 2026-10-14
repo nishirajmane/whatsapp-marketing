@@ -209,6 +209,27 @@ export type CreateTemplateInput = {
   parameterFormat?: TemplateParameterFormat
 }
 
+/** Send pacing for the current workspace (`GET/PUT /api/pacing`). */
+export type PacingSettings = {
+  daily_limit: number
+  /** Cap in force today (warm-up aware). */
+  effective_cap: number
+  sent_today: number
+  remaining_today: number
+  warmup_enabled: boolean
+  warmup_started_at: string | null
+  /** 1-based warm-up day; null when warm-up is off. */
+  warmup_day: number | null
+  /** 0 = off. */
+  frequency_cap_hours: number
+}
+
+export type PacingUpdateInput = {
+  daily_limit: number
+  warmup_enabled: boolean
+  frequency_cap_hours: number
+}
+
 export type SendMessageInput =
   | { contactId: string; type: 'text'; text: string }
   | { contactId: string; type: 'template'; templateId: string; variables?: VariableMapping }
@@ -219,6 +240,10 @@ export const api = {
 
   /** Current workspace plan + usage. */
   getPlan: (signal?: AbortSignal) => apiRequest<PlanUsage>('/api/plan', { signal }),
+
+  /** Send pacing: daily limit, warm-up and frequency cap. */
+  getPacing: (signal?: AbortSignal) => apiRequest<PacingSettings>('/api/pacing', { signal }),
+  updatePacing: (input: PacingUpdateInput) => apiRequest<PacingSettings>('/api/pacing', { method: 'PUT', body: input }),
 
   whatsapp: {
     getAccount: (signal?: AbortSignal) => apiRequest<WhatsAppAccountResponse>('/api/whatsapp/account', { signal }),
@@ -246,6 +271,10 @@ export const api = {
         body: { scheduledAt },
       }),
     cancel: (id: string) => apiRequest<{ campaign: Campaign }>(`/api/campaigns/${encodeURIComponent(id)}/cancel`, { method: 'POST' }),
+    /** 409 INVALID_STATUS (not sending/scheduled) · 403 FORBIDDEN */
+    pause: (id: string) => apiRequest<{ campaign: Campaign }>(`/api/campaigns/${encodeURIComponent(id)}/pause`, { method: 'POST' }),
+    /** 409 INVALID_STATUS (not paused) · 403 FORBIDDEN */
+    resume: (id: string) => apiRequest<{ campaign: Campaign }>(`/api/campaigns/${encodeURIComponent(id)}/resume`, { method: 'POST' }),
     test: (id: string, phone: string) =>
       apiRequest<{ ok: boolean; waMessageId: string }>(`/api/campaigns/${encodeURIComponent(id)}/test`, {
         method: 'POST',

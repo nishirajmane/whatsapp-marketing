@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react'
 import { format } from 'date-fns'
 import { AlertTriangle, CheckCheck, Eye, MessageSquareReply, MessagesSquare, Send, Users } from 'lucide-react'
+import { useNavigate } from 'react-router'
 
 import { ToggleGroup, ToggleGroupItem } from '@/components/animate-ui/components/radix/toggle-group'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { StatCard } from '@/components/shared/StatCard'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
+import { usePacing } from '@/hooks/usePacing'
 import { useProfile } from '@/hooks/useProfile'
 import { useWorkspace } from '@/hooks/useWorkspace'
 import { getErrorMessage } from '@/lib/api'
@@ -60,6 +62,9 @@ export default function DashboardPage() {
   const doubled = useDashboardStats(days * 2)
   const recent = useRecentCampaigns()
   const setup = useSetupStatus()
+  const pacing = usePacing()
+  const navigate = useNavigate()
+  const pc = pacing.data
 
   const s = stats.data
   const loading = stats.isPending
@@ -199,6 +204,23 @@ export default function DashboardPage() {
                 </>
               ) : null
             }
+          />
+          <StatCard
+            label="Sent today"
+            display={
+              pc ? (
+                <span className="font-numeric">
+                  {formatNumber(pc.sent_today)} / {formatNumber(pc.effective_cap)}
+                </span>
+              ) : (
+                <span className="font-numeric text-muted-foreground">—</span>
+              )
+            }
+            icon={Send}
+            tone="success"
+            loading={pacing.isPending}
+            hint={pc ? `${formatNumber(pc.remaining_today)} left today` : 'Daily send limit'}
+            onClick={() => navigate('/settings?tab=sending')}
           />
         </div>
 

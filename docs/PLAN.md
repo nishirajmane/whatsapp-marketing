@@ -67,6 +67,8 @@ All `/api/*` require `Authorization: Bearer <supabase access_token>` and `x-work
 |---|---|---|---|
 | GET | `/health` | – | `{ ok, version, time }` |
 | GET | `/api/plan` | – | `{ plan: 'trial'\|'pro', messages_used, messages_limit \| null, contacts_used, contacts_limit \| null }` |
+| GET | `/api/pacing` | – | `{ daily_limit, effective_cap, sent_today, remaining_today, warmup_enabled, warmup_started_at, warmup_day, frequency_cap_hours }` |
+| PUT | `/api/pacing` | `{ daily_limit: 1..1000, warmup_enabled, frequency_cap_hours: 0..720 }` (owner/admin) | pacing (same shape as GET) |
 | GET | `/internal/tick` | – | `{ ok }` (wakes worker; idempotent, public) |
 | GET | `/webhooks/whatsapp` | Meta verify (`hub.mode`, `hub.verify_token`, `hub.challenge`) | challenge text |
 | POST | `/webhooks/whatsapp` | Meta payload, verified with `X-Hub-Signature-256` | `200` fast |
@@ -79,7 +81,9 @@ All `/api/*` require `Authorization: Bearer <supabase access_token>` and `x-work
 | DELETE | `/api/templates/:id` | – | `{ ok }` |
 | POST | `/api/messages/send` | `{ contactId, type: "text", text }` or `{ contactId, type: "template", templateId, variables }` | `{ message }`; `409 WINDOW_CLOSED` if free-form text outside the 24h window; `409 OPTED_OUT` for templates to opted-out contacts |
 | POST | `/api/campaigns/:id/launch` | `{ scheduledAt?: ISO string \| null }` | `{ campaign }` |
-| POST | `/api/campaigns/:id/cancel` | – | `{ campaign }` |
+| POST | `/api/campaigns/:id/pause` | – | `{ campaign }` (only `sending`/`scheduled`; else `409 INVALID_STATUS`) |
+| POST | `/api/campaigns/:id/resume` | – | `{ campaign }` (only `paused`; else `409 INVALID_STATUS`) |
+| POST | `/api/campaigns/:id/cancel` | – | `{ campaign }` (scheduled, sending or paused) |
 | POST | `/api/campaigns/:id/test` | `{ phone }` | `{ ok, waMessageId }` |
 | GET | `/api/media/:mediaId` | – | binary stream (frontend fetches as blob with auth header) |
 
@@ -119,6 +123,8 @@ META_WHATSAPP_WABA_ID=                   (optional)
 8. **Settings** – WhatsApp connection (connect / refresh / disconnect, quality & tier), webhook URL + verify token, workspace (name, timezone, opt-out keywords/replies), profile, theme.
 
 **Plans.** `workspaces.plan` is `trial` (default: 100 outbound messages lifetime, 50 contacts) or `pro` ($50/month, unlimited platform usage; Meta's per-message fees are billed by Meta separately). Usage comes from the `plan_usage` RPC. The API blocks over-limit sends, rejects campaigns larger than the remaining allowance, and the worker skips recipients (`PLAN_LIMIT`) once the allowance runs out. Automation and opt-in/out auto-replies are never blocked but count toward usage. Payments are not integrated yet; the Upgrade button is a placeholder (`TODO(payments)`).
+
+**Send pacing.** Each workspace has a daily send quota (`daily_send_limit`, counted per workspace-timezone day in `daily_sends`). The worker reserves quota with `reserve_daily_sends` before claiming recipients and refunds what it could not use; once the quota is spent, remaining recipients stay queued and resume the next day. Optional warm-up for new numbers caps sends at 20/day on days 1-7 and 50/day on days 8-14 (never above the daily limit), then the daily limit applies. A per-contact frequency cap (default 72 h, `0` disables) defers recipients whose `last_marketing_at` is inside the window; they stay queued, not dropped. Campaigns can be paused (`sending`/`scheduled` -> `paused`) and resumed; already-sent recipients are untouched and paused campaigns are never completed.
 
 ## 8. Design system
 

@@ -10,6 +10,7 @@ import { rows } from './lib/db.js';
 import { errText, log } from './lib/logger.js';
 import { buildTemplateOutbound, describeSendError, persistOutbound, sendToMeta, type Outbound } from './lib/messaging.js';
 import { MetaError } from './lib/meta.js';
+import { localDate } from './lib/pacing.js';
 import { clampToRemaining, getPlanUsage, remainingMessages } from './lib/plan.js';
 import { supabase } from './lib/supabase.js';
 import { TemplateParamError } from './lib/templateParams.js';
@@ -190,11 +191,50 @@ export class CampaignWorker {
   }
 
   private async dispatch(): Promise<number> {
-    const claimed = rows<RecipientRow>(
-      await supabase.rpc('claim_campaign_recipients', { p_limit: CLAIM_BATCH }),
-      'claimRecipients',
+    const sending = rows<{ workspace_id: string }>(
+      await supabase.from('campaigns').select('workspace_id').eq('status', 'sending').limit(500),
+      'listSendingWorkspaces',
     );
-    if (claimed.length === 0) return 0;
+    const workspaces = [...new Set(sending.map((c) => c.workspace_id))];
+
+    const tasks: Array<() => Promise<void>> = [];
+    let total = 0;
+    for (const workspaceId of workspaces) {
+      total += await this.claimForWorkspace(workspaceId, tasks);
+    }
+    if (tasks.length === 0) return total;
+
+    const results = { sent: 0 };
+    await runPool(tasks, CONCURRENCY, async (task) => {
+      await task();
+      results.sent += 1;
+    });
+    log.info('dispatched campaign messages', { workspaces: workspaces.length, attempted: results.sent });
+    return total;
+  }
+
+  /** Reserve daily quota, claim that many recipients and queue their send tasks. Returns the number claimed. */
+  private async claimForWorkspace(workspaceId: string, tasks: Array<() => Promise<void>>): Promise<number> {
+    const granted = Number(
+      (await supabase.rpc('reserve_daily_sends', { p_workspace: workspaceId, p_want: CLAIM_BATCH })).data ?? 0,
+    );
+    if (!Number.isFinite(granted) || granted <= 0) return 0;
+
+    let claimed: RecipientRow[];
+    try {
+      claimed = rows<RecipientRow>(
+        await supabase.rpc('claim_campaign_recipients', { p_limit: granted, p_workspace: workspaceId }),
+        'claimRecipients',
+      );
+    } catch (err) {
+      await this.refundQuota(workspaceId, granted);
+      throw err;
+    }
+    let unused = granted - claimed.length; // frequency-capped or nothing queued
+    if (claimed.length === 0) {
+      await this.refundQuota(workspaceId, unused);
+      return 0;
+    }
 
     const byCampaign = new Map<string, RecipientRow[]>();
     for (const r of claimed) {
@@ -203,28 +243,59 @@ export class CampaignWorker {
       byCampaign.set(r.campaign_id, list);
     }
 
-    const tasks: Array<() => Promise<void>> = [];
-    const allowance = new Map<string, number | null>(); // workspace -> messages still allowed this tick
+    let planLeft: number | null | undefined; // messages the plan still allows this tick
     for (const [campaignId, recipients] of byCampaign) {
       const ctx = await this.loadContext(campaignId, recipients);
-      if (!ctx) continue;
-      const workspaceId = ctx.campaign.workspace_id;
-      if (!allowance.has(workspaceId)) {
-        const remaining = await getPlanUsage(workspaceId, { fresh: true })
+      if (!ctx) {
+        unused += recipients.length;
+        continue;
+      }
+      if (planLeft === undefined) {
+        planLeft = await getPlanUsage(workspaceId, { fresh: true })
           .then(remainingMessages)
           .catch(() => null); // fail open: never strand a campaign on a transient usage lookup
-        allowance.set(workspaceId, remaining);
       }
-      const left = allowance.get(workspaceId) ?? null;
-      const allowed = clampToRemaining(recipients.length, left);
-      if (left !== null) allowance.set(workspaceId, left - allowed);
+      const allowed = clampToRemaining(recipients.length, planLeft);
+      if (planLeft !== null) planLeft -= allowed;
       const toSend = recipients.slice(0, allowed);
       const over = recipients.slice(allowed);
-      if (over.length > 0) await this.skipForPlanLimit(campaignId, over.map((r) => r.id));
+      if (over.length > 0) {
+        await this.skipForPlanLimit(campaignId, over.map((r) => r.id));
+        unused += over.length;
+      }
       for (const r of toSend) tasks.push(() => this.sendOne(ctx, r));
     }
-    await runPool(tasks, CONCURRENCY, (task) => task());
+    await this.refundQuota(workspaceId, unused);
     return claimed.length;
+  }
+
+  /** Give back reserved-but-unused quota (optimistic update; best effort). */
+  private async refundQuota(workspaceId: string, count: number): Promise<void> {
+    if (count <= 0) return;
+    try {
+      const ws = await supabase.from('workspaces').select('timezone').eq('id', workspaceId).maybeSingle();
+      const day = localDate((ws.data as { timezone: string | null } | null)?.timezone);
+      for (let i = 0; i < 3; i++) {
+        const cur = await supabase
+          .from('daily_sends')
+          .select('sent')
+          .eq('workspace_id', workspaceId)
+          .eq('day', day)
+          .maybeSingle();
+        const sent = (cur.data as { sent: number } | null)?.sent;
+        if (sent === undefined) return;
+        const res = await supabase
+          .from('daily_sends')
+          .update({ sent: Math.max(0, sent - count) })
+          .eq('workspace_id', workspaceId)
+          .eq('day', day)
+          .eq('sent', sent)
+          .select('sent');
+        if (!res.error && (res.data?.length ?? 0) > 0) return;
+      }
+    } catch (err) {
+      this.logThrottled('refund', 'quota refund failed', errText(err));
+    }
   }
 
   private async completeFinished(): Promise<void> {

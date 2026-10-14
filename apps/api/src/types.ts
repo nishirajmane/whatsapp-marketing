@@ -67,7 +67,7 @@ export interface TemplateSnapshot {
   components: TemplateComponent[];
 }
 
-export type CampaignStatus = 'draft' | 'scheduled' | 'sending' | 'completed' | 'cancelled' | 'failed';
+export type CampaignStatus = 'draft' | 'scheduled' | 'sending' | 'paused' | 'completed' | 'cancelled' | 'failed';
 
 export interface CampaignRow {
   id: string;

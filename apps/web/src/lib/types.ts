@@ -30,7 +30,7 @@ export type TemplateStatus =
   | 'DELETED'
   | 'LIMIT_EXCEEDED'
 export type TemplateParameterFormat = 'POSITIONAL' | 'NAMED'
-export type CampaignStatus = 'draft' | 'scheduled' | 'sending' | 'completed' | 'cancelled' | 'failed'
+export type CampaignStatus = 'draft' | 'scheduled' | 'sending' | 'paused' | 'completed' | 'cancelled' | 'failed'
 export type RecipientStatus = 'queued' | 'sending' | 'sent' | 'delivered' | 'read' | 'failed' | 'skipped'
 export type ConversationStatus = 'open' | 'closed'
 export type MessageDirection = 'inbound' | 'outbound'

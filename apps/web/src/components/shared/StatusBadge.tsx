@@ -22,6 +22,7 @@ export const STATUS_MAP: Record<StatusKind, Record<string, Def>> = {
     draft: { label: 'Draft', tone: 'muted' },
     scheduled: { label: 'Scheduled', tone: 'info' },
     sending: { label: 'Sending', tone: 'primary', pulse: true },
+    paused: { label: 'Paused', tone: 'warning' },
     completed: { label: 'Completed', tone: 'success' },
     cancelled: { label: 'Cancelled', tone: 'muted' },
     failed: { label: 'Failed', tone: 'destructive' },

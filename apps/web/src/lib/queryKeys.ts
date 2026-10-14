@@ -11,6 +11,7 @@ export const qk = {
   whatsappAccountDb: (wsId: string | null) => ['whatsapp-account-db', wsId] as const,
   profile: (userId: string | undefined) => ['profile', userId] as const,
   plan: (wsId: string | null) => ['plan', wsId] as const,
+  pacing: (wsId: string | null) => ['pacing', wsId] as const,
   inboxUnread: (wsId: string | null) => ['inbox-unread', wsId] as const,
 
   // resources (pages)

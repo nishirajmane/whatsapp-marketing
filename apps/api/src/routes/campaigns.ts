@@ -139,7 +139,7 @@ campaignRoutes.post('/:id/cancel', async (c) => {
     .from('campaigns')
     .update({ status: 'cancelled', completed_at: new Date().toISOString() })
     .eq('id', campaign.id)
-    .in('status', ['scheduled', 'sending'])
+    .in('status', ['scheduled', 'sending', 'paused'])
     .select('*')
     .maybeSingle();
   const updated = one<CampaignRow>(res, 'cancelCampaign');
@@ -153,6 +153,37 @@ campaignRoutes.post('/:id/cancel', async (c) => {
       .eq('status', 'queued'),
     'skipQueuedRecipients',
   );
+  return c.json({ campaign: updated });
+});
+
+// ───────────────────────── pause / resume ─────────────────────────
+
+campaignRoutes.post('/:id/pause', async (c) => {
+  const campaign = await loadCampaign(c.get('workspaceId'), c.req.param('id'));
+  const res = await supabase
+    .from('campaigns')
+    .update({ status: 'paused' })
+    .eq('id', campaign.id)
+    .in('status', ['sending', 'scheduled'])
+    .select('*')
+    .maybeSingle();
+  const updated = one<CampaignRow>(res, 'pauseCampaign');
+  if (!updated) throw new HttpError(409, 'INVALID_STATUS', `A ${campaign.status} campaign cannot be paused`);
+  return c.json({ campaign: updated });
+});
+
+campaignRoutes.post('/:id/resume', async (c) => {
+  const campaign = await loadCampaign(c.get('workspaceId'), c.req.param('id'));
+  const res = await supabase
+    .from('campaigns')
+    .update({ status: 'sending' })
+    .eq('id', campaign.id)
+    .eq('status', 'paused')
+    .select('*')
+    .maybeSingle();
+  const updated = one<CampaignRow>(res, 'resumeCampaign');
+  if (!updated) throw new HttpError(409, 'INVALID_STATUS', `A ${campaign.status} campaign cannot be resumed`);
+  worker.kick();
   return c.json({ campaign: updated });
 });
 

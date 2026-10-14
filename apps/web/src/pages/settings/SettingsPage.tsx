@@ -1,11 +1,12 @@
 import { useSearchParams } from 'react-router'
-import { Building2, Gauge, Palette, Smartphone, UserRound, Webhook } from 'lucide-react'
+import { Building2, Gauge, Palette, Send, Smartphone, UserRound, Webhook } from 'lucide-react'
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/animate-ui/components/radix/tabs'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { AppearanceSettings } from './AppearanceSettings'
 import { PlanSettings } from './PlanSettings'
 import { ProfileSettings } from './ProfileSettings'
+import { SendingSettings } from './SendingSettings'
 import { WebhookSettings } from './WebhookSettings'
 import { WhatsAppSettings } from './WhatsAppSettings'
 import { WorkspaceSettings } from './WorkspaceSettings'
@@ -15,6 +16,7 @@ const TABS = [
   { value: 'webhook', label: 'Webhook', icon: Webhook },
   { value: 'workspace', label: 'Workspace', icon: Building2 },
   { value: 'plan', label: 'Plan & usage', icon: Gauge },
+  { value: 'sending', label: 'Sending', icon: Send },
   { value: 'profile', label: 'Profile', icon: UserRound },
   { value: 'appearance', label: 'Appearance', icon: Palette },
 ] as const
@@ -59,6 +61,9 @@ export default function SettingsPage() {
         </TabsContent>
         <TabsContent value="plan" transition={{ duration: 0.2 }}>
           <PlanSettings />
+        </TabsContent>
+        <TabsContent value="sending" transition={{ duration: 0.2 }}>
+          <SendingSettings />
         </TabsContent>
         <TabsContent value="profile" transition={{ duration: 0.2 }}>
           <ProfileSettings />
