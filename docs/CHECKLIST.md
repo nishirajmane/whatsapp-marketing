@@ -16,10 +16,10 @@ Legend: [x] done · [ ] todo · [~] in progress · [!] blocked (see note)
 - [ ] After API is live: run `0002_cron.sql` (pg_cron + pg_net tick every 5 min, webhook log cleanup)
 
 ## 2. Code
-- [~] API (`apps/api`) — subagent (running): Hono, auth, WhatsApp client, webhooks, worker, campaigns, templates, media
-- [~] Web foundation (`apps/web`) — subagent (running): Vite/TS/Tailwind/shadcn + animate-ui + lucide-animated, design system, shell, auth, routing
-- [ ] Web pages A — Inbox, Contacts, Automations
-- [ ] Web pages B — Dashboard, Templates, Campaigns, Settings
+- [x] API (`apps/api`) — subagent done (typecheck/build/12 tests pass): Hono, auth, WhatsApp client, webhooks, worker, campaigns, templates, media
+- [x] Web foundation (`apps/web`) — done: Vite/TS/Tailwind/shadcn + animate-ui + lucide-animated, design system, shell, auth, routing
+- [~] Web pages A — Inbox, Contacts, Automations (subagent running)
+- [~] Web pages B — Dashboard, Templates, Campaigns (subagent running; Settings done by foundation)
 - [ ] Typecheck + build both apps, local smoke test
 - [ ] Review pass (security, RLS usage, mobile)
 
@@ -28,15 +28,15 @@ Legend: [x] done · [ ] todo · [~] in progress · [!] blocked (see note)
 - [x] Push `main` (git credential works from this PC)
 
 ## 4. Render (Chrome "Browser 2" = Kynzora profile, workspace "Kynzora's workspace")
-- [ ] New Web Service from repo, root `apps/api`, Node, free plan, region Singapore
-- [ ] Env vars — user pastes secrets block from local `apps/api/.env.render` via "Add from .env"
-- [ ] Custom domain `whatsapp-api.kynzora.co`
+- [x] Web Service `kynzora-reach-api` (srv-db7f0h59fdbs73e0abl0), root `apps/api`, build `npm install --include=dev && npm run build`, start `npm start`, free, Singapore, health `/health`, URL https://kynzora-reach-api.onrender.com
+- [~] Env vars: non-secrets + ENCRYPTION_KEY (Render-generated) set. USER must add: SUPABASE_SERVICE_ROLE_KEY, META_WHATSAPP_APP_SECRET, META_WHATSAPP_WEBHOOK_VERIFY_TOKEN (first deploy failed only on these)
+- [x] Custom domain `whatsapp-api.kynzora.co` added (CNAME in Cloudflare, DNS only)
 - [ ] `/health` returns ok
 
 ## 5. Cloudflare (Browser 2, zone kynzora.co)
-- [ ] Pages project from GitHub repo (build `npm ci && npm run build -w apps/web`, output `apps/web/dist`)
-- [ ] Custom domain `whatsapp.kynzora.co`
-- [ ] DNS CNAME `whatsapp-api` → Render host (DNS only)
+- [x] Pages project `kynzora-reach` (build `npm run build -w apps/web`, output `apps/web/dist`, NODE_VERSION=22) — first build OK
+- [x] Custom domain `whatsapp.kynzora.co` (initializing)
+- [x] DNS CNAME `whatsapp-api` → kynzora-reach-api.onrender.com (DNS only)
 
 ## 6. Meta / WhatsApp (user)
 - [ ] Webhook URL `https://whatsapp-api.kynzora.co/webhooks/whatsapp` + verify token, subscribe `messages`, `message_template_status_update`
