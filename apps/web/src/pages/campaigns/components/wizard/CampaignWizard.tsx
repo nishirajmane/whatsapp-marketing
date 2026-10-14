@@ -24,6 +24,7 @@ import {
   initMapping,
   isStepKey,
   mappingIssues,
+  SAMPLE_ID,
   scheduledAtIso,
   scheduleIssue,
   STEPS,
@@ -32,7 +33,6 @@ import {
   type StepKey,
   type WizardState,
 } from '../../wizard/wizardModel'
-import { SAMPLE_ID } from './CampaignPreview'
 import { StepAudience } from './StepAudience'
 import { StepDetails } from './StepDetails'
 import { StepReview, type ComplianceItem } from './StepReview'
@@ -49,7 +49,7 @@ function SaveIndicator({ state, savedAt }: { state: SaveState; savedAt: Date | n
     return () => clearInterval(t)
   }, [])
   return (
-    <span className="inline-flex h-8 items-center gap-1.5 rounded-full border bg-card px-3 text-xs text-muted-foreground" role="status" aria-live="polite">
+    <span className="inline-flex h-8 items-center justify-center gap-1.5 rounded-full border bg-card px-3 text-xs text-muted-foreground" role="status" aria-live="polite">
       {state === 'saving' ? (
         <>
           <Loader2 className="size-3.5 animate-spin" aria-hidden /> Saving…

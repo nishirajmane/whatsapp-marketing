@@ -1,4 +1,4 @@
-import type { KeyboardEvent, MouseEvent } from 'react'
+import type { ComponentProps, KeyboardEvent, MouseEvent } from 'react'
 import { ArrowDown, ArrowUp, ChevronsUpDown, Eye, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 
 import {
@@ -12,7 +12,7 @@ import { ContactAvatar } from '@/components/shared/ContactAvatar'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { TagBadge } from '@/components/shared/TagBadge'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { Checkbox as BaseCheckbox } from '@/components/ui/checkbox'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useTags } from '@/hooks/useTags'
@@ -41,12 +41,12 @@ function RowTags({ ids, byId, max = 2 }: { ids: { tag_id: string }[]; byId: Map<
   const tags = ids.map((t) => byId.get(t.tag_id)).filter((t): t is Tag => !!t)
   if (!tags.length) return <span className="text-muted-foreground">—</span>
   return (
-    <span className="flex min-w-0 flex-wrap items-center gap-1">
+    <span className="flex min-w-0 items-center gap-1">
       {tags.slice(0, max).map((t) => (
-        <TagBadge key={t.id} name={t.name} color={t.color} size="sm" className="max-w-28" />
+        <TagBadge key={t.id} name={t.name} color={t.color} size="sm" className="max-w-28 min-w-0 shrink" />
       ))}
       {tags.length > max ? (
-        <span className="text-[11px] font-medium text-muted-foreground" title={tags.slice(max).map((t) => t.name).join(', ')}>
+        <span className="shrink-0 text-[11px] font-medium text-muted-foreground" title={tags.slice(max).map((t) => t.name).join(', ')}>
           +{tags.length - max}
         </span>
       ) : null}
@@ -92,6 +92,19 @@ function SortHead({ label, column, sort, ascending, onSort, className }: { label
         <Icon className={cn('size-3.5', !active && 'opacity-50')} aria-hidden />
       </button>
     </TableHead>
+  )
+}
+
+/** shadcn checkbox with explicit Radix state styling (checked + indeterminate). */
+function Checkbox(props: ComponentProps<typeof BaseCheckbox>) {
+  return (
+    <BaseCheckbox
+      {...props}
+      className={cn(
+        'size-[18px] data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground',
+        props.className,
+      )}
+    />
   )
 }
 

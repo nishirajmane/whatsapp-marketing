@@ -61,8 +61,9 @@ export function BulkActionsBar({ count, onClear, onAddTag, onRemoveTag, onSetOpt
         <Button variant="ghost" size="icon-sm" onClick={onClear} aria-label="Clear selection">
           <X />
         </Button>
-        <p className="mr-auto pr-2 text-sm font-medium whitespace-nowrap">
-          <span className="font-numeric">{formatNumber(count)}</span> selected
+        <p className="mr-auto pr-1 text-sm font-medium whitespace-nowrap sm:pr-2">
+          <span className="font-numeric">{formatNumber(count)}</span>
+          <span className="max-sm:sr-only"> selected</span>
         </p>
         {busy ? <Spinner className="text-muted-foreground" /> : null}
         <TagPicker

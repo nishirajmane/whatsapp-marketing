@@ -108,22 +108,31 @@ export interface PhoneNumberInfo {
   verified_name?: string;
   quality_rating?: string;
   messaging_limit_tier?: string;
+  /** Newer replacement for messaging_limit_tier (limits now live at the business-portfolio level). */
+  whatsapp_business_manager_messaging_limit?: string;
   name_status?: string;
 }
 
-const FULL_FIELDS = 'display_phone_number,verified_name,quality_rating,messaging_limit_tier,name_status';
-const BASIC_FIELDS = 'display_phone_number,verified_name,quality_rating';
+const FIELD_SETS = [
+  'display_phone_number,verified_name,quality_rating,messaging_limit_tier,whatsapp_business_manager_messaging_limit,name_status',
+  'display_phone_number,verified_name,quality_rating,messaging_limit_tier,name_status',
+  'display_phone_number,verified_name,quality_rating',
+];
 
 /** Fetch phone-number details; retries with fewer fields if Meta rejects one (code 100). */
 export async function getPhoneNumberInfo(token: string, phoneNumberId: string): Promise<PhoneNumberInfo> {
-  try {
-    return await metaGet<PhoneNumberInfo>(token, `/${phoneNumberId}`, { fields: FULL_FIELDS });
-  } catch (err) {
-    if (err instanceof MetaError && err.code === 100) {
-      return metaGet<PhoneNumberInfo>(token, `/${phoneNumberId}`, { fields: BASIC_FIELDS });
+  for (const [i, fields] of FIELD_SETS.entries()) {
+    try {
+      const info = await metaGet<PhoneNumberInfo>(token, `/${phoneNumberId}`, { fields });
+      return {
+        ...info,
+        messaging_limit_tier: info.messaging_limit_tier ?? info.whatsapp_business_manager_messaging_limit,
+      };
+    } catch (err) {
+      if (!(err instanceof MetaError && err.code === 100) || i === FIELD_SETS.length - 1) throw err;
     }
-    throw err;
   }
+  throw new Error('unreachable');
 }
 
 export interface SendResponse {

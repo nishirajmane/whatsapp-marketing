@@ -235,7 +235,7 @@ export function OptionsStep({ options, onChange }: { options: ImportOptions; onC
           id="import-consent"
           checked={options.consent}
           onCheckedChange={(v) => onChange({ ...options, consent: v === true })}
-          className="mt-0.5"
+          className="mt-0.5 size-[18px] data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
         />
         <div className="space-y-1">
           <Label htmlFor="import-consent" className="text-sm leading-snug font-medium">

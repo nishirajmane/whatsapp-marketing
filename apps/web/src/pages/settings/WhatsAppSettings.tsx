@@ -38,6 +38,9 @@ import { formatPhone } from '@/lib/phone'
 import { qk } from '@/lib/queryKeys'
 import type { WhatsAppAccount } from '@/lib/types'
 import { cn } from '@/lib/utils'
+
+/** Meta's "no display-name review pending" values — not worth a badge. */
+const NAME_STATUS_HIDDEN = new Set(['NONE', 'NON_EXISTS', 'AVAILABLE_WITHOUT_REVIEW'])
 import { DetailItem, SettingsSection } from './SettingsSection'
 
 function useWhatsAppCacheUpdate() {
@@ -155,16 +158,28 @@ function ConnectedCard({ account, readOnly, offline }: { account: WhatsAppAccoun
           <DetailItem label="Messaging limit">
             <span className="flex items-center gap-1.5">
               <Gauge className="size-4 text-muted-foreground" aria-hidden />
-              {formatTier(account.messaging_limit_tier)}
+              {account.messaging_limit_tier ? (
+                formatTier(account.messaging_limit_tier)
+              ) : (
+                <a
+                  href={`https://business.facebook.com/latest/whatsapp_manager/messaging_limits?asset_id=${account.waba_id}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-normal text-primary underline-offset-4 hover:underline"
+                >
+                  View in WhatsApp Manager
+                </a>
+              )}
             </span>
           </DetailItem>
           <DetailItem label="Display name">
             <span className="flex items-center gap-1.5">
-              {account.name_status ? (
-                <StatusBadge kind="template" status={nameApproved ? 'APPROVED' : account.name_status} label={nameApproved ? 'Approved' : undefined} size="sm" />
-              ) : (
-                'Unknown'
-              )}
+              {account.verified_name ? <span>{account.verified_name}</span> : null}
+              {nameApproved ? (
+                <StatusBadge kind="template" status="APPROVED" label="Approved" size="sm" />
+              ) : account.name_status && !NAME_STATUS_HIDDEN.has(account.name_status.toUpperCase()) ? (
+                <StatusBadge kind="template" status={account.name_status} size="sm" />
+              ) : null}
             </span>
           </DetailItem>
           <DetailItem label="Connected">

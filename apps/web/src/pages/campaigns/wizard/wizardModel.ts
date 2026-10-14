@@ -3,8 +3,17 @@
  */
 import { parseTemplateComponents, templatePlaceholders } from '@/lib/templates'
 import type { Audience, Campaign, Template, VariableBinding, VariableMapping } from '@/lib/types'
+import { SAMPLE_CONTACT, type PreviewContact } from '@/lib/variables'
 import { DEFAULT_AUDIENCE, normalizeAudience, utcToZoned, zonedToUtc } from '../campaignUtils'
-import type { DraftPayload } from '../useCampaigns'
+import type { DraftPayload, SampleContact } from '../useCampaigns'
+
+/** Preview-contact picker value for the built-in sample contact. */
+export const SAMPLE_ID = '__sample__'
+
+export function previewContactFor(id: string, samples: SampleContact[] | undefined): PreviewContact {
+  if (id === SAMPLE_ID) return SAMPLE_CONTACT
+  return samples?.find((c) => c.id === id) ?? SAMPLE_CONTACT
+}
 
 export const STEPS = [
   { key: 'details', label: 'Details', description: 'Name your campaign' },

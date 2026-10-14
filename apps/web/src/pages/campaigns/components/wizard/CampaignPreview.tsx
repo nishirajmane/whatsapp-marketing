@@ -6,16 +6,9 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSepa
 import { useWorkspace } from '@/hooks/useWorkspace'
 import { formatPhone } from '@/lib/phone'
 import type { Template, VariableMapping } from '@/lib/types'
-import { resolveVariables, SAMPLE_CONTACT, type PreviewContact } from '@/lib/variables'
+import { resolveVariables, SAMPLE_CONTACT } from '@/lib/variables'
 import type { SampleContact } from '../../useCampaigns'
-import { isHttpsUrl } from '../../wizard/wizardModel'
-
-export const SAMPLE_ID = '__sample__'
-
-export function previewContactFor(id: string, samples: SampleContact[] | undefined): PreviewContact {
-  if (id === SAMPLE_ID) return SAMPLE_CONTACT
-  return samples?.find((c) => c.id === id) ?? SAMPLE_CONTACT
-}
+import { isHttpsUrl, previewContactFor, SAMPLE_ID } from '../../wizard/wizardModel'
 
 export function CampaignPreview({
   template,
