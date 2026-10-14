@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Kynzora Reach — WhatsApp Marketing</title>
+    <meta
+      name="description"
+      content="Kynzora Reach — WhatsApp marketing on the official WhatsApp Business Platform. Broadcast campaigns, shared inbox, templates and automations."
+    />
+    <meta name="application-name" content="Kynzora Reach" />
+    <meta name="apple-mobile-web-app-title" content="Kynzora Reach" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f9fbfa" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b1210" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Kynzora Reach" />
+    <meta property="og:title" content="Kynzora Reach — WhatsApp Marketing" />
+    <meta
+      property="og:description"
+      content="Broadcast campaigns, a realtime shared inbox, templates and automations on the official WhatsApp Business Platform."
+    />
+    <meta property="og:url" content="https://whatsapp.kynzora.co" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Kynzora Reach — WhatsApp Marketing" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="mask-icon" href="/favicon.svg" color="#0e9f73" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Apply the saved theme before first paint (no flash). Keep in sync with ThemeProvider. -->
+    <script>
+      ;(function () {
+        try {
+          var t = localStorage.getItem('kynzora-theme') || 'system'
+          var dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+          var root = document.documentElement
+          if (dark) root.classList.add('dark')
+          root.style.colorScheme = dark ? 'dark' : 'light'
+        } catch (e) {}
+      })()
+    </script>
+    <style>
+      /* Pre-hydration splash background matches the theme tokens. */
+      html { background: #f9fbfa; }
+      html.dark { background: #0b1210; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Kynzora Reach needs JavaScript enabled.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
