@@ -1,7 +1,10 @@
-import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { env } from '../env.js';
 
-const key = Buffer.from(env.ENCRYPTION_KEY, 'hex');
+// 64 hex chars are used as raw key bytes; any other secret (e.g. Render's generated values) is hashed to 32 bytes.
+const key = /^[0-9a-fA-F]{64}$/.test(env.ENCRYPTION_KEY)
+  ? Buffer.from(env.ENCRYPTION_KEY, 'hex')
+  : createHash('sha256').update(env.ENCRYPTION_KEY, 'utf8').digest();
 
 /** AES-256-GCM. Output format: base64(iv):base64(tag):base64(ciphertext). */
 export function encrypt(plaintext: string): string {

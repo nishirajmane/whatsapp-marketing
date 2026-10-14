@@ -21,7 +21,7 @@ const schema = z.object({
   WEB_ORIGIN: z.string().min(1),
   SUPABASE_URL: z.string().url(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
-  ENCRYPTION_KEY: z.string().regex(/^[0-9a-fA-F]{64}$/, 'must be 64 hex characters (32 bytes)'),
+  ENCRYPTION_KEY: z.string().min(32, 'must be at least 32 characters (64 hex chars or any random secret)'),
   META_WHATSAPP_API_VERSION: z
     .string()
     .regex(/^v\d+\.\d+$/, 'must look like v25.0')
