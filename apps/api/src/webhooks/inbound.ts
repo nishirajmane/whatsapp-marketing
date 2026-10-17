@@ -120,6 +120,10 @@ export async function handleInboundMessage(
             .eq('id', contact.id),
           'updateOptStatus',
         );
+        if (optOut) {
+          const cancelled = await supabase.rpc('cancel_automation_runs', { p_contact: contact.id });
+          if (cancelled.error) log.warn('cancel automation runs failed', { workspaceId, message: cancelled.error.message });
+        }
         await replyText(workspaceId, contact, optOut ? workspace.opt_out_reply : workspace.opt_in_reply);
         return;
       }

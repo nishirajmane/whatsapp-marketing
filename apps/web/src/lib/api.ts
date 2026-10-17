@@ -13,6 +13,9 @@
 import { config } from '@/config'
 import { supabase } from './supabase'
 import type {
+  Automation,
+  AutomationInput,
+  AutomationRun,
   Campaign,
   Message,
   PlanUsage,
@@ -304,3 +307,24 @@ export const api = {
     objectUrl: async (mediaId: string, signal?: AbortSignal) => URL.createObjectURL(await api.media.blob(mediaId, signal)),
   },
 } as const
+
+// ───────────────────────── automations ─────────────────────────
+
+/** Create a flow automation (validated server-side: VALIDATION_ERROR and TEMPLATE_NOT_APPROVED return 400). */
+export function createAutomation(input: AutomationInput) {
+  return apiRequest<{ automation: Automation }>('/api/automations', { method: 'POST', body: input })
+}
+
+/** Update any subset of an automation's fields (same validation as create). */
+export function updateAutomation(id: string, input: Partial<AutomationInput>) {
+  return apiRequest<{ automation: Automation }>(`/api/automations/${encodeURIComponent(id)}`, { method: 'PATCH', body: input })
+}
+
+export function deleteAutomation(id: string) {
+  return apiRequest<{ ok: boolean }>(`/api/automations/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+/** Most recent runs first. */
+export function listAutomationRuns(id: string, limit = 50, signal?: AbortSignal) {
+  return apiRequest<AutomationRun[]>(`/api/automations/${encodeURIComponent(id)}/runs?limit=${limit}`, { signal })
+}

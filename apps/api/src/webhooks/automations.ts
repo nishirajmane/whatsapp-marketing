@@ -1,9 +1,8 @@
 import type { ActiveAccount } from '../lib/accounts.js';
-import { one, rows } from '../lib/db.js';
+import { isUniqueViolation, one, rows } from '../lib/db.js';
 import { errText, log } from '../lib/logger.js';
-import { buildTemplateOutbound, sendAndPersist, type MessageTarget, type Outbound } from '../lib/messaging.js';
 import { supabase } from '../lib/supabase.js';
-import type { AutomationRow, ContactRow, TemplateRow } from '../types.js';
+import type { AutomationRow, ContactRow } from '../types.js';
 
 /** Case-insensitive keyword match per the rule's `match_type`. */
 export function automationMatches(
@@ -36,7 +35,43 @@ export interface AutomationInput {
   text: string | null;
 }
 
-/** Fire at most one welcome automation and one keyword automation for an inbound message. */
+/**
+ * Start a flow run for a contact. Skipped when the contact already has an active run for this
+ * automation, or the automation last ran for them within `cooldown_hours`. The worker executes it.
+ */
+export async function startRun(automation: AutomationRow, workspaceId: string, contactId: string): Promise<boolean> {
+  const latest = one<{ status: string; created_at: string }>(
+    await supabase
+      .from('automation_runs')
+      .select('status, created_at')
+      .eq('automation_id', automation.id)
+      .eq('contact_id', contactId)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    'latestAutomationRun',
+  );
+  if (latest) {
+    if (latest.status === 'active') return false;
+    const cooldownMs = automation.cooldown_hours * 3_600_000;
+    if (cooldownMs > 0 && Date.now() - new Date(latest.created_at).getTime() < cooldownMs) return false;
+  }
+  const ins = await supabase.from('automation_runs').insert({
+    workspace_id: workspaceId,
+    automation_id: automation.id,
+    contact_id: contactId,
+    step_index: 0,
+    status: 'active',
+    next_run_at: new Date().toISOString(),
+  });
+  if (ins.error) {
+    if (isUniqueViolation(ins.error)) return false; // raced with another active run
+    throw new Error(`could not start automation run: ${ins.error.message}`);
+  }
+  return true;
+}
+
+/** Start at most one welcome automation and one keyword automation for an inbound message. */
 export async function runAutomations(input: AutomationInput): Promise<void> {
   const list = rows<AutomationRow>(
     await supabase
@@ -57,44 +92,30 @@ export async function runAutomations(input: AutomationInput): Promise<void> {
   for (const automation of [welcome, keyword]) {
     if (!automation) continue;
     try {
-      await execute(automation, input);
+      await startRun(automation, input.workspaceId, input.contact.id);
     } catch (err) {
-      log.warn('automation failed', { automationId: automation.id, message: errText(err) });
+      log.warn('automation start failed', { automationId: automation.id, message: errText(err) });
     }
   }
 }
 
-async function execute(automation: AutomationRow, input: AutomationInput): Promise<void> {
-  const { workspaceId, account, contact } = input;
-  const target: MessageTarget = { workspaceId, contactId: contact.id, phone: contact.phone };
-
-  let outbound: Outbound;
-  if (automation.response_type === 'template') {
-    if (!automation.template_id) return;
-    const template = one<TemplateRow>(
-      await supabase
-        .from('templates')
-        .select('*')
-        .eq('id', automation.template_id)
-        .eq('workspace_id', workspaceId)
-        .maybeSingle(),
-      'findAutomationTemplate',
-    );
-    if (!template || template.status !== 'APPROVED') {
-      log.warn('automation template unavailable', { automationId: automation.id });
-      return;
+/** Start every active `tag_added` automation watching this tag (call after a tag is added to a contact). */
+export async function fireTagAdded(workspaceId: string, contactId: string, tagId: string): Promise<void> {
+  const list = rows<AutomationRow>(
+    await supabase
+      .from('automations')
+      .select('*')
+      .eq('workspace_id', workspaceId)
+      .eq('is_active', true)
+      .eq('trigger_type', 'tag_added')
+      .eq('trigger_tag_id', tagId),
+    'listTagAutomations',
+  );
+  for (const automation of list) {
+    try {
+      await startRun(automation, workspaceId, contactId);
+    } catch (err) {
+      log.warn('automation start failed', { automationId: automation.id, message: errText(err) });
     }
-    outbound = buildTemplateOutbound(template, automation.template_variables, contact);
-  } else {
-    const text = automation.response_text?.trim();
-    if (!text) return;
-    outbound = { type: 'text', text };
   }
-
-  await sendAndPersist(account, target, outbound, { sentBy: null });
-
-  await supabase
-    .from('automations')
-    .update({ run_count: automation.run_count + 1, last_run_at: new Date().toISOString() })
-    .eq('id', automation.id);
 }

@@ -56,6 +56,7 @@ Key DB functions:
   "buttons": [ { "index": 0, "source": "static", "value": "promo2026" } ]
 }
 ```
+- **`automation_runs`** (migration 0008): one row per contact per flow (`automation_id`, `contact_id`, `step_index`, `status` active|completed|cancelled|failed, `next_run_at`, `last_error`); unique while `active`. `automations.steps` is the ordered step array (`text | template | wait | tag | stop`, max 10), with `cooldown_hours`, `business_hours` (`{days:[1..7],start,end}` in the workspace timezone) and `trigger_tag_id`. RPC `cancel_automation_runs(contact)` is called on opt-out.
 - `field` keys: `name`, `phone`, `email`. `attribute` key = key in `contacts.attributes`.
 - Body array is in order of placeholders as they appear in the body text. Named params (`{{first_name}}`) map by order as well; the API sends `parameter_name` when the template's `parameter_format` is `NAMED`.
 
@@ -87,6 +88,11 @@ All `/api/*` require `Authorization: Bearer <supabase access_token>` and `x-work
 | POST | `/api/campaigns/:id/cancel` | – | `{ campaign }` (scheduled, sending or paused) |
 | POST | `/api/campaigns/:id/test` | `{ phone }` | `{ ok, waMessageId }` |
 | GET | `/api/media/:mediaId` | – | binary stream (frontend fetches as blob with auth header) |
+| POST | `/api/automations` | `{ name, trigger_type: keyword|welcome|tag_added, keywords?, match_type?, steps?, cooldown_hours?, business_hours?, trigger_tag_id?, is_active?, priority? }` (legacy `response_type/response_text/template_id/template_variables` map to a one-step flow when `steps` is absent) | automation (201); `400 VALIDATION_ERROR` |
+| PUT | `/api/automations/:id` | partial of the above | automation |
+| DELETE | `/api/automations/:id` | – | `{ ok }` |
+| GET | `/api/automations/:id/runs?limit=50` | – | `{ runs: [{ id, contact_id, contact_name, contact_phone, step_index, status, next_run_at, last_error, created_at }] }` |
+| POST | `/api/automations/tag-added` | `{ contact_id, tag_id }` | `{ ok }` (web calls this after adding a tag so `tag_added` flows fire) |
 
 Header-media error (HTTP 400): `HEADER_MEDIA_REQUIRED` when a template with an IMAGE/VIDEO/DOCUMENT header is sent (message send, campaign launch/test) without `variables.headerMedia.url`.
 
@@ -125,6 +131,8 @@ META_WHATSAPP_APP_ID=                    (optional; required for media uploads /
 6. **Campaigns** – list with progress & rates; wizard (details → template + variable mapping → audience with live count → schedule/now → review + test send); detail page with realtime funnel (queued → sent → delivered → read → replied, failed) and recipients table; cancel.
 7. **Automations** – keyword auto-replies + welcome message (text or template), opt-in/opt-out keywords (STOP/START) handled automatically.
 8. **Settings** – WhatsApp connection (connect / refresh / disconnect, quality & tier), webhook URL + verify token, workspace (name, timezone, opt-out keywords/replies), profile, theme.
+
+**Automation flows.** An automation is a trigger (`keyword`, `welcome`, `tag_added`) plus up to 10 steps. A matching trigger only inserts an `automation_runs` row (skipped if the contact has an active run or the last run is within `cooldown_hours`); the worker tick executes due runs: `text` (only within the 24h window, else the run fails with `window_closed`), `template` (must be APPROVED, else `template_unavailable`), `wait` (reschedules `next_run_at`), `tag` add/remove, `stop`. Send steps are deferred to the next window when `business_hours` is set and closed. Sends count toward the trial message limit but not the campaign daily quota. Opt-out cancels active runs; a failed send fails only that run (no retry).
 
 **Plans.** `workspaces.plan` is `trial` (default: 100 outbound messages lifetime, 50 contacts) or `pro` ($50/month, unlimited platform usage; Meta's per-message fees are billed by Meta separately). Usage comes from the `plan_usage` RPC. The API blocks over-limit sends, rejects campaigns larger than the remaining allowance, and the worker skips recipients (`PLAN_LIMIT`) once the allowance runs out. Automation and opt-in/out auto-replies are never blocked but count toward usage. Payments are not integrated yet; the Upgrade button is a placeholder (`TODO(payments)`).
 

@@ -14,6 +14,7 @@ import { localDate } from './lib/pacing.js';
 import { clampToRemaining, getPlanUsage, remainingMessages } from './lib/plan.js';
 import { supabase } from './lib/supabase.js';
 import { TemplateParamError } from './lib/templateParams.js';
+import { processDueRuns } from './webhooks/flowRunner.js';
 import { CONTACT_COLUMNS, type CampaignRow, type ContactRow, type RecipientRow } from './types.js';
 
 const TICK_MS = 3_000;
@@ -157,7 +158,8 @@ export class CampaignWorker {
     await this.step('recoverStuck', () => this.recoverStuck(), undefined);
     const claimed = await this.step('dispatch', () => this.dispatch(), 0);
     await this.step('completeFinished', () => this.completeFinished(), undefined);
-    return claimed >= CLAIM_BATCH;
+    const flowRuns = await this.step('automationRuns', () => processDueRuns(), 0);
+    return claimed >= CLAIM_BATCH || flowRuns >= 50;
   }
 
   // ───────────────────────── steps ─────────────────────────

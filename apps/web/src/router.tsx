@@ -26,6 +26,7 @@ const TemplatesPage = lazy(() => import('@/pages/templates/TemplatesPage'))
 const TemplateNewPage = lazy(() => import('@/pages/templates/TemplateNewPage'))
 const MediaPage = lazy(() => import('@/pages/media/MediaPage'))
 const AutomationsPage = lazy(() => import('@/pages/automations/AutomationsPage'))
+const AutomationBuilder = lazy(() => import('@/pages/automations/AutomationBuilder'))
 const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 
@@ -63,6 +64,7 @@ function HomeRoute() {
 
 const campaigns = { title: 'Campaigns', to: '/campaigns' }
 const templates = { title: 'Templates', to: '/templates' }
+const automations = { title: 'Automations', to: '/automations' }
 
 export const router = createBrowserRouter([
   {
@@ -108,6 +110,8 @@ export const router = createBrowserRouter([
                   { path: 'templates/new', element: <TemplateNewPage />, handle: h({ title: 'New template', parent: templates }) },
                   { path: 'media', element: <MediaPage />, handle: h({ title: 'Media' }) },
                   { path: 'automations', element: <AutomationsPage />, handle: h({ title: 'Automations' }) },
+                  { path: 'automations/new', element: <AutomationBuilder />, handle: h({ title: 'New automation', parent: automations, hideMobileTabBar: true }) },
+                  { path: 'automations/:id', element: <AutomationBuilder />, handle: h({ title: 'Automation', parent: automations, hideMobileTabBar: true }) },
                   { path: 'settings', element: <SettingsPage />, handle: h({ title: 'Settings' }) },
                   { path: '*', element: <NotFoundPage />, handle: h({ title: 'Not found' }) },
                 ],

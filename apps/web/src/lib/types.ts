@@ -35,9 +35,13 @@ export type RecipientStatus = 'queued' | 'sending' | 'sent' | 'delivered' | 'rea
 export type ConversationStatus = 'open' | 'closed'
 export type MessageDirection = 'inbound' | 'outbound'
 export type MessageStatus = 'pending' | 'sent' | 'delivered' | 'read' | 'failed' | 'received'
-export type AutomationTrigger = 'keyword' | 'welcome'
+export type AutomationTrigger = 'welcome' | 'keyword' | 'tag_added'
 export type AutomationMatchType = 'exact' | 'contains' | 'starts_with'
 export type AutomationResponseType = 'text' | 'template'
+export type AutomationStepType = 'text' | 'template' | 'wait' | 'tag' | 'stop'
+export type AutomationRunStatus = 'active' | 'completed' | 'cancelled' | 'failed'
+/** Max steps per automation (API enforces the same limit). */
+export const AUTOMATION_MAX_STEPS = 10
 /** Tag colour names (tags.color). */
 export type TagColor = 'emerald' | 'sky' | 'violet' | 'amber' | 'rose' | 'slate' | 'lime' | 'orange'
 
@@ -351,6 +355,23 @@ export type Message = {
   status_updated_at: ISODateString | null
 }
 
+/** One step of an automation flow (`automations.steps`), executed in order per contact. */
+export type AutomationStep =
+  | { type: 'text'; text: string }
+  | { type: 'template'; template_id: UUID; variables: VariableMapping }
+  | { type: 'wait'; minutes: number }
+  | { type: 'tag'; tag_id: UUID; op: 'add' | 'remove' }
+  | { type: 'stop' }
+
+/** `automations.business_hours`: messages wait until the next open time (workspace timezone). Mon = 1 … Sun = 7. */
+export type BusinessHours = {
+  days: number[]
+  /** HH:MM, 24h */
+  start: string
+  /** HH:MM, 24h */
+  end: string
+}
+
 export type Automation = {
   id: UUID
   workspace_id: UUID
@@ -358,6 +379,13 @@ export type Automation = {
   trigger_type: AutomationTrigger
   keywords: string[]
   match_type: AutomationMatchType
+  /** Tag that starts the flow when `trigger_type` is `tag_added`. */
+  trigger_tag_id: UUID | null
+  steps: AutomationStep[]
+  /** 0..720; a contact does not re-enter the flow within this window. */
+  cooldown_hours: number
+  business_hours: BusinessHours | null
+  /** Legacy single-reply columns (superseded by `steps`). */
   response_type: AutomationResponseType
   response_text: string | null
   template_id: UUID | null
@@ -368,6 +396,32 @@ export type Automation = {
   last_run_at: ISODateString | null
   created_at: ISODateString
   updated_at: ISODateString
+}
+
+/** Body for `POST /api/automations` and `PATCH /api/automations/:id`. */
+export type AutomationInput = Pick<
+  Automation,
+  | 'name'
+  | 'trigger_type'
+  | 'keywords'
+  | 'match_type'
+  | 'trigger_tag_id'
+  | 'steps'
+  | 'cooldown_hours'
+  | 'business_hours'
+  | 'is_active'
+  | 'priority'
+>
+
+/** One contact's progress through an automation (`GET /api/automations/:id/runs`). */
+export type AutomationRun = {
+  id: UUID
+  status: AutomationRunStatus
+  step_index: number
+  next_run_at: ISODateString | null
+  last_error: string | null
+  created_at: ISODateString
+  contact: { name: string | null; phone: string } | null
 }
 
 /** Service-role only (no RLS policies) — listed for completeness. */

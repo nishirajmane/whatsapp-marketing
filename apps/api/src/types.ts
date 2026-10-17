@@ -118,12 +118,17 @@ export interface AutomationRow {
   id: string;
   workspace_id: string;
   name: string;
-  trigger_type: 'keyword' | 'welcome';
+  trigger_type: 'keyword' | 'welcome' | 'tag_added';
   keywords: string[];
   match_type: 'exact' | 'contains' | 'starts_with';
   response_type: 'text' | 'template';
   response_text: string | null;
   template_id: string | null;
   template_variables: VariableMapping;
+  is_active: boolean;
+  steps: unknown;
+  cooldown_hours: number;
+  business_hours: unknown;
+  trigger_tag_id: string | null;
   run_count: number;
 }
