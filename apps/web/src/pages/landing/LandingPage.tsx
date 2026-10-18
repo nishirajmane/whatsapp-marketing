@@ -353,19 +353,8 @@ export default function LandingPage() {
 
       <main id="top">
         <section className="wrap hero">
-          <span className="pill up d1">
-            <span className="dot" />
-            Built on the official WhatsApp Business Platform
-          </span>
-          <h1>
-            <span className="line">
-              <span>The right message,</span>
-            </span>
-            <span className="line">
-              <span>
-                <em>right on time.</em>
-              </span>
-            </span>
+          <h1 className="hero-title">
+            The right message, <em>right on time.</em>
           </h1>
           <div className="fine up d4">Consent-first by design · Connect your number in minutes</div>
 
