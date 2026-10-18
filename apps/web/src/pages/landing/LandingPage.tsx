@@ -367,15 +367,6 @@ export default function LandingPage() {
               </span>
             </span>
           </h1>
-          <div className="cta-row up d3">
-            <Link className="btn btn-primary" to={startTo}>
-              Get started
-              <Arrow />
-            </Link>
-            <a className="btn btn-ghost" href="#how">
-              See how it works
-            </a>
-          </div>
           <div className="fine up d4">Consent-first by design · Connect your number in minutes</div>
 
           <HeroVideo />
