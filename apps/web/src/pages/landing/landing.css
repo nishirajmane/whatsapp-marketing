@@ -59,8 +59,8 @@
 .nudge-landing .nav-links a:hover{color:var(--nl-text)}.nudge-landing .nav-links a:hover::after{transform:scaleX(1)}
 
 /* hero */
-.nudge-landing .hero{position:relative;padding:56px 0 0;text-align:center}
-.nudge-landing .hero h1{font-size:clamp(46px,7.8vw,108px);max-width:1040px;margin:28px auto 0;letter-spacing:-0.055em}
+.nudge-landing .hero{position:relative;padding:36px 0 0;text-align:center}
+.nudge-landing .hero h1{font-size:clamp(44px,6vw,84px);max-width:1040px;margin:20px auto 0;letter-spacing:-0.055em}
 .nudge-landing .line{display:block;overflow:hidden;padding:.06em 0 .12em;margin:-.06em 0 -.12em}
 .nudge-landing .line>span{display:block;transform:translateY(112%);animation:nl-lineup 1.1s var(--nl-ease) forwards}
 .nudge-landing .line:nth-child(1)>span{animation-delay:.15s}.nudge-landing .line:nth-child(2)>span{animation-delay:.3s}
@@ -282,7 +282,7 @@
 
 
 /* hero launch video */
-.nudge-landing .hero-video{margin:48px auto 0;max-width:1120px;position:relative}
+.nudge-landing .hero-video{margin:28px auto 0;max-width:1000px;position:relative}
 .nudge-landing .hero-video-frame{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--nl-line-2,rgba(11,15,13,.16));background:#0B141A;box-shadow:0 60px 120px -40px rgba(11,15,13,.35)}
 .nudge-landing .hero-video-frame video,.nudge-landing .hero-video-frame img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 .nudge-landing .hero-video-sound{position:absolute;right:14px;bottom:14px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(11,20,26,.72);color:#fff;font:inherit;font-size:14px;cursor:pointer;backdrop-filter:blur(8px)}

@@ -367,10 +367,6 @@ export default function LandingPage() {
               </span>
             </span>
           </h1>
-          <p className="lead up d2">
-            Nudge is the WhatsApp marketing platform for teams that care about timing, consent and conversation — campaigns, a
-            shared inbox and automations in one calm workspace.
-          </p>
           <div className="cta-row up d3">
             <Link className="btn btn-primary" to={startTo}>
               Get started
