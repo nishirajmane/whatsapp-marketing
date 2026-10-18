@@ -1,4 +1,4 @@
-import { Fragment, useEffect, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import { useAuth } from '@/hooks/useAuth'
@@ -10,6 +10,46 @@ const DESCRIPTION =
   'Nudge is the WhatsApp marketing platform for teams that care about timing, consent and conversation: campaigns, a shared inbox and automations in one calm workspace.'
 
 /** CSS custom property set inline (e.g. --d, --i used by the design's animations). */
+/** Launch video for the hero. Autoplays muted; shows the poster only for reduced motion. */
+function HeroVideo() {
+  const reduceMotion = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const [muted, setMuted] = useState(true)
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  const toggleSound = () => {
+    const next = !muted
+    setMuted(next)
+    if (videoRef.current) videoRef.current.muted = next
+  }
+
+  return (
+    <figure className="hero-video up d4">
+      <div className="hero-video-frame">
+        {reduceMotion ? (
+          <img src="/media/nudge-hero.jpg" alt="Nudge launch video preview" width={1920} height={1080} />
+        ) : (
+          <video
+            ref={videoRef}
+            src="/media/nudge-hero.mp4"
+            poster="/media/nudge-hero.jpg"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label="Nudge launch video"
+          />
+        )}
+        {reduceMotion ? null : (
+          <button type="button" className="hero-video-sound" onClick={toggleSound} aria-pressed={!muted}>
+            {muted ? 'Sound off · tap for sound' : 'Sound on · tap to mute'}
+          </button>
+        )}
+      </div>
+    </figure>
+  )
+}
+
 function cssVar(name: `--${string}`, value: string): CSSProperties {
   return { [name]: value } as CSSProperties
 }
@@ -341,6 +381,8 @@ export default function LandingPage() {
             </a>
           </div>
           <div className="fine up d4">Consent-first by design · Connect your number in minutes</div>
+
+          <HeroVideo />
 
           <div className="shot" aria-hidden="true">
             <div className="app">

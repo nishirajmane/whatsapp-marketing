@@ -1,0 +1,4 @@
+file 'vertical-6.60.png'
+file 'vertical-12.90.png'
+file 'vertical-15.40.png'
+file 'vertical-16.75.png'
