@@ -1,4 +1,0 @@
-file 'landscape-9.30.png'
-file 'landscape-12.90.png'
-file 'landscape-16.65.png'
-file 'landscape-16.75.png'
