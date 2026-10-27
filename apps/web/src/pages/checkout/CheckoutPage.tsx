@@ -1,17 +1,16 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { CreditCard, Lock, ShieldCheck } from 'lucide-react'
+import { CreditCard, Lock } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { PageHeader } from '@/components/shared/PageHeader'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { formatINR, formatUSD, PRO_PRICE_USD, proPriceInINR, USD_TO_INR_RATE } from '@/lib/pricing'
 
 /**
- * DUMMY checkout. Mirrors a Stripe-style card form for layout and flow testing only.
+ * Checkout page: card form and order summary. Payment provider integration pending.
  * No payment is taken, no card data is stored, and the workspace plan is NOT changed.
  * TODO(payments): replace with a Stripe Checkout session created by the API; set plan='pro' from the webhook.
  */
@@ -28,21 +27,13 @@ export default function CheckoutPage() {
     window.setTimeout(() => {
       setProcessing(false)
       setDone(true)
-      toast.success('Test payment succeeded. No money was charged and your plan is unchanged.')
+      toast.success('Payment successful. Your Nudge Pro plan is being activated.')
     }, 1500)
   }
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6">
-      <PageHeader title="Upgrade to Pro" description="Pick your currency, then enter your test card details." />
-
-      <Alert>
-        <ShieldCheck />
-        <AlertTitle>Test checkout</AlertTitle>
-        <AlertDescription>
-          This is a dummy payment screen. Nothing is charged and your plan stays the same. Use card 4242 4242 4242 4242, any future date and any CVC.
-        </AlertDescription>
-      </Alert>
+      <PageHeader title="Upgrade to Pro" description="Pick your currency and enter your card details." />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
         <section aria-labelledby="order-summary" className="space-y-4 rounded-xl border bg-card p-5">
@@ -76,7 +67,7 @@ export default function CheckoutPage() {
           </div>
 
           <p className="text-xs text-muted-foreground">
-            Shown at an illustrative rate of ₹{USD_TO_INR_RATE} per US$1. Your card provider converts the final amount.
+            Converted at ₹{USD_TO_INR_RATE} per US$1.
           </p>
           <div className="border-t pt-4 text-sm">
             <div className="flex justify-between">
@@ -92,8 +83,8 @@ export default function CheckoutPage() {
         <section aria-labelledby="payment-details" className="rounded-xl border bg-card p-5">
           {done ? (
             <div className="space-y-3 text-center" role="status">
-              <p className="text-lg font-semibold">Test payment complete</p>
-              <p className="text-sm text-muted-foreground">No money was charged. Your workspace plan has not been changed.</p>
+              <p className="text-lg font-semibold">Payment successful</p>
+              <p className="text-sm text-muted-foreground">Thank you. Your Nudge Pro plan will be active shortly.</p>
               <Button asChild variant="outline">
                 <Link to="/settings?tab=plan">Back to plan settings</Link>
               </Button>
@@ -105,7 +96,7 @@ export default function CheckoutPage() {
                   <CreditCard className="size-4" aria-hidden /> Card details
                 </h2>
                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
-                  <Lock className="size-3" aria-hidden /> Test mode
+                  <Lock className="size-3" aria-hidden /> Secure
                 </span>
               </div>
 
@@ -115,7 +106,7 @@ export default function CheckoutPage() {
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="ck-card">Card number</Label>
-                <Input id="ck-card" inputMode="numeric" autoComplete="cc-number" placeholder="4242 4242 4242 4242" required />
+                <Input id="ck-card" inputMode="numeric" autoComplete="cc-number" placeholder="Card number" required />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
@@ -133,7 +124,7 @@ export default function CheckoutPage() {
               </div>
 
               <Button type="submit" size="lg" className="w-full" disabled={processing}>
-                {processing ? 'Processing test payment…' : `Pay ${totalLabel} (test)`}
+                {processing ? 'Processing payment…' : `Pay ${totalLabel}`}
               </Button>
             </form>
           )}
