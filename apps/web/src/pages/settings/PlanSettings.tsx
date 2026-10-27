@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { AlertTriangle, Check, Crown, Mail, RotateCcw, Sparkles } from 'lucide-react'
 
 import { ResponsiveDialog } from '@/components/shared/ResponsiveDialog'
@@ -128,24 +129,26 @@ export function PlanSettings() {
         open={upgradeOpen}
         onOpenChange={setUpgradeOpen}
         title="Upgrade to Pro"
-        description="Payments are coming soon — contact us to upgrade."
+        description="Try the test checkout, or email us to upgrade manually."
         size="sm"
         footer={
           <>
             <Button variant="outline" onClick={() => setUpgradeOpen(false)}>
               Close
             </Button>
-            {/* TODO(payments): replace this mailto with a payment Checkout session (create via API, redirect, then set workspaces.plan='pro' from the payment webhook). */}
-            <Button asChild>
+            <Button variant="outline" asChild>
               <a href={UPGRADE_MAILTO}>
                 <Mail /> Email us
               </a>
+            </Button>
+            <Button asChild>
+              <Link to="/checkout">Continue to checkout</Link>
             </Button>
           </>
         }
       >
         <p className="text-sm text-muted-foreground">
-          Online checkout isn’t live yet. Email <span className="font-medium text-foreground">{UPGRADE_EMAIL}</span> and we’ll upgrade your workspace to Pro ($50/month) manually.
+          The checkout here is a test screen, so nothing is charged yet. To upgrade for real, email <span className="font-medium text-foreground">{UPGRADE_EMAIL}</span> and we’ll upgrade your workspace to Pro ($50/month) manually.
         </p>
       </ResponsiveDialog>
     </div>

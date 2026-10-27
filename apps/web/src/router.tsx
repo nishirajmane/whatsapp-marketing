@@ -28,6 +28,7 @@ const MediaPage = lazy(() => import('@/pages/media/MediaPage'))
 const AutomationsPage = lazy(() => import('@/pages/automations/AutomationsPage'))
 const AutomationBuilder = lazy(() => import('@/pages/automations/AutomationBuilder'))
 const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage'))
+const CheckoutPage = lazy(() => import('@/pages/checkout/CheckoutPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 
 const h = (handle: RouteHandle) => handle
@@ -113,6 +114,7 @@ export const router = createBrowserRouter([
                   { path: 'automations/new', element: <AutomationBuilder />, handle: h({ title: 'New automation', parent: automations, hideMobileTabBar: true }) },
                   { path: 'automations/:id', element: <AutomationBuilder />, handle: h({ title: 'Automation', parent: automations, hideMobileTabBar: true }) },
                   { path: 'settings', element: <SettingsPage />, handle: h({ title: 'Settings' }) },
+                  { path: 'checkout', element: <CheckoutPage />, handle: h({ title: 'Upgrade' }) },
                   { path: '*', element: <NotFoundPage />, handle: h({ title: 'Not found' }) },
                 ],
               },
