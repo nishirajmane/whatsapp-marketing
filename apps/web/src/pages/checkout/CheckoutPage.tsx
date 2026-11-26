@@ -4,16 +4,19 @@ import { CreditCard, Lock, QrCode, Printer } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { PageHeader } from '@/components/shared/PageHeader'
+import { useAuth } from '@/hooks/useAuth'
+import { useWorkspace } from '@/hooks/useWorkspace'
+import { formatPhone } from '@/lib/phone'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { formatINR, formatUSD, PRO_PRICE_USD, proPriceInINR, USD_TO_INR_RATE } from '@/lib/pricing'
+import { formatINR, formatMoney, formatUSD, PRO_PRICE_USD, proPriceInINR, TAX_INR, totalWithTax, USD_TO_INR_RATE } from '@/lib/pricing'
 
 /** Dummy QR image. Image lives at apps/web/public/media/dummy-qr.jpg. */
 const QR_SRC = '/media/dummy-qr.jpg'
 
 type Method = 'card' | 'qr'
-type Receipt = { number: string; date: string; amountLabel: string; method: Method }
+type Receipt = { number: string; date: string; subtotalLabel: string; taxLabel: string; amountLabel: string; method: Method }
 
 /**
  * Dummy checkout for upgrading to Pro. Nothing is charged, no card or bank data is stored,
@@ -26,13 +29,19 @@ export default function CheckoutPage() {
   const [receipt, setReceipt] = useState<Receipt | null>(null)
   const [qrMissing, setQrMissing] = useState(false)
 
-  const totalLabel = currency === 'INR' ? formatINR(proPriceInINR()) : formatUSD(PRO_PRICE_USD)
+  const { workspace, whatsapp } = useWorkspace()
+  const { user } = useAuth()
+  const subtotalLabel = currency === 'INR' ? formatMoney(proPriceInINR(), 'INR') : formatMoney(PRO_PRICE_USD, 'USD')
+  const taxLabel = formatMoney(currency === 'INR' ? TAX_INR : TAX_INR / USD_TO_INR_RATE, currency)
+  const totalLabel = formatMoney(totalWithTax(currency), currency)
 
   const complete = (m: Method) => {
     const now = new Date()
     setReceipt({
       number: `NDG-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}-${Math.floor(1000 + Math.random() * 9000)}`,
       date: now.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
+      subtotalLabel,
+      taxLabel,
       amountLabel: totalLabel,
       method: m,
     })
@@ -57,13 +66,32 @@ export default function CheckoutPage() {
         </div>
 
         <section aria-labelledby="invoice-title" className="rounded-xl border bg-card p-6" id="invoice">
-          <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h2 id="invoice-title" className="text-lg font-semibold">Invoice</h2>
               <p className="text-sm text-muted-foreground">Invoice no. {receipt.number}</p>
               <p className="text-sm text-muted-foreground">{receipt.date}</p>
             </div>
-            <p className="text-right text-sm font-medium">Nudge</p>
+            <div className="text-right text-sm">
+              <p className="font-semibold">Nudge</p>
+              <p className="text-muted-foreground">WhatsApp marketing platform</p>
+              <p className="text-muted-foreground">nudge.klyroo.in</p>
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-4 border-t pt-4 sm:grid-cols-2">
+            <div className="text-sm">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Billed to</p>
+              <p className="mt-1 font-medium">{workspace?.name ?? Workspace}</p>
+              {whatsapp.account?.display_phone_number ? (
+                <p className="text-muted-foreground">WhatsApp: {formatPhone(whatsapp.account.display_phone_number)}</p>
+              ) : null}
+              {user?.email ? <p className="text-muted-foreground">Email: {user.email}</p> : null}
+            </div>
+            <div className="text-sm sm:text-right">
+              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Workspace ID</p>
+              <p className="mt-1 break-all font-mono text-xs text-muted-foreground">{workspace?.id}</p>
+            </div>
           </div>
 
           <table className="mt-6 w-full text-sm">
@@ -76,7 +104,11 @@ export default function CheckoutPage() {
             <tbody>
               <tr className="border-b">
                 <td className="py-3">Nudge Pro — monthly plan</td>
-                <td className="py-3 text-right">{receipt.amountLabel}</td>
+                <td className="py-3 text-right">{receipt.subtotalLabel}</td>
+              </tr>
+              <tr className="border-b">
+                <td className="py-3">Taxes</td>
+                <td className="py-3 text-right">{receipt.taxLabel}</td>
               </tr>
             </tbody>
             <tfoot>
@@ -91,7 +123,7 @@ export default function CheckoutPage() {
             Paid by {receipt.method === 'qr' ? 'UPI QR code' : 'card'}. Keep this invoice for your records.
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3 print:hidden">
             <Button variant="outline" onClick={() => window.print()}>
               <Printer /> Print invoice
             </Button>
@@ -142,6 +174,14 @@ export default function CheckoutPage() {
           <p className="text-xs text-muted-foreground">Converted at ₹{USD_TO_INR_RATE} per US$1.</p>
           <div className="border-t pt-4 text-sm">
             <div className="flex justify-between">
+              <span>Subtotal</span>
+              <span>{subtotalLabel}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Taxes</span>
+              <span>{taxLabel}</span>
+            </div>
+            <div className="mt-2 flex justify-between border-t pt-2">
               <span>Total</span>
               <span className="font-semibold">{totalLabel}</span>
             </div>
