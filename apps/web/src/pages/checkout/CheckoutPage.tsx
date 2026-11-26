@@ -15,6 +15,9 @@ import { formatMoney, PRO_PRICE_USD, proPriceInINR, TAX_INR, totalWithTax, USD_T
 /** Dummy QR image. Image lives at apps/web/public/media/dummy-qr.jpg. */
 const QR_SRC = '/media/dummy-qr.jpg'
 
+/** QR payment is hidden for now; set to true to show it again. */
+const SHOW_QR_PAYMENT = false
+
 type Method = 'card' | 'qr'
 type Receipt = { number: string; date: string; subtotalLabel: string; taxLabel: string; amountLabel: string; method: Method }
 
@@ -24,7 +27,7 @@ type Receipt = { number: string; date: string; subtotalLabel: string; taxLabel: 
  */
 export default function CheckoutPage() {
   const [currency, setCurrency] = useState<'USD' | 'INR'>('INR')
-  const [method, setMethod] = useState<Method>('qr')
+  const [method, setMethod] = useState<Method>('card')
   const [processing, setProcessing] = useState(false)
   const [receipt, setReceipt] = useState<Receipt | null>(null)
   const [qrMissing, setQrMissing] = useState(false)
@@ -195,8 +198,8 @@ export default function CheckoutPage() {
           <div role="tablist" aria-label="Payment method" className="mb-5 grid grid-cols-2 gap-2">
             {(
               [
-                { id: 'qr', label: 'Scan QR', icon: QrCode },
                 { id: 'card', label: 'Card', icon: CreditCard },
+                ...(SHOW_QR_PAYMENT ? [{ id: 'qr' as const, label: 'Scan QR', icon: QrCode }] : []),
               ] as const
             ).map((m) => (
               <button
