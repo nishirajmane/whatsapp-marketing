@@ -107,7 +107,7 @@ export default function CheckoutPage() {
                 <td className="py-3 text-right">{receipt.subtotalLabel}</td>
               </tr>
               <tr className="border-b">
-                <td className="py-3">Taxes</td>
+                <td className="py-3">Payment charges</td>
                 <td className="py-3 text-right">{receipt.taxLabel}</td>
               </tr>
             </tbody>
@@ -178,7 +178,7 @@ export default function CheckoutPage() {
               <span>{subtotalLabel}</span>
             </div>
             <div className="flex justify-between">
-              <span>Taxes</span>
+              <span>Payment charges</span>
               <span>{taxLabel}</span>
             </div>
             <div className="mt-2 flex justify-between border-t pt-2">
