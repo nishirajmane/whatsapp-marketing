@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { formatINR, formatUSD, PRO_PRICE_USD, proPriceInINR, USD_TO_INR_RATE } from '@/lib/pricing'
 
-/** Dummy QR image. Put your file at apps/web/public/media/dummy-qr.png. */
+/** Dummy QR image. Image lives at apps/web/public/media/dummy-qr.jpg. */
 const QR_SRC = '/media/dummy-qr.png'
 
 type Method = 'card' | 'qr'
