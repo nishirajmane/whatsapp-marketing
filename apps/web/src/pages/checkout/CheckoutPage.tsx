@@ -10,7 +10,7 @@ import { formatPhone } from '@/lib/phone'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { formatINR, formatMoney, formatUSD, PRO_PRICE_USD, proPriceInINR, TAX_INR, totalWithTax, USD_TO_INR_RATE } from '@/lib/pricing'
+import { formatMoney, PRO_PRICE_USD, proPriceInINR, TAX_INR, totalWithTax, USD_TO_INR_RATE } from '@/lib/pricing'
 
 /** Dummy QR image. Image lives at apps/web/public/media/dummy-qr.jpg. */
 const QR_SRC = '/media/dummy-qr.jpg'
@@ -82,7 +82,7 @@ export default function CheckoutPage() {
           <div className="mt-6 grid gap-4 border-t pt-4 sm:grid-cols-2">
             <div className="text-sm">
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Billed to</p>
-              <p className="mt-1 font-medium">{workspace?.name ?? Workspace}</p>
+              <p className="mt-1 font-medium">{workspace?.name ?? 'Workspace'}</p>
               {whatsapp.account?.display_phone_number ? (
                 <p className="text-muted-foreground">WhatsApp: {formatPhone(whatsapp.account.display_phone_number)}</p>
               ) : null}
