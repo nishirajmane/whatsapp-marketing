@@ -66,6 +66,7 @@ export type ApiErrorCode =
   | 'INVALID_STATUS'
   | 'PHONE_IN_USE'
   | 'PLAN_LIMIT_MESSAGES'
+  | 'PLAN_EXPIRED'
   | 'PLAN_LIMIT_CONTACTS'
   | 'RATE_LIMITED'
   | 'NOT_FOUND'
@@ -82,6 +83,7 @@ const CODE_MESSAGES: Partial<Record<ApiErrorCode, string>> = {
   WINDOW_CLOSED: 'The 24-hour window has closed. Send an approved template instead.',
   OPTED_OUT: 'This contact has opted out of messages.',
   PHONE_IN_USE: 'This WhatsApp number is already connected to another workspace.',
+  PLAN_EXPIRED: 'Your plan has expired, so you can no longer send messages. Renew your Pro plan to continue.',
   PLAN_LIMIT_MESSAGES: 'You’ve used all the messages in your free trial. Upgrade to Pro to keep sending.',
   PLAN_LIMIT_CONTACTS: 'You’ve reached the free trial limit of 50 contacts. Upgrade to Pro for unlimited contacts.',
 }

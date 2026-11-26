@@ -1,7 +1,7 @@
 /** Pure plan-limit math (no I/O) so it can be unit-tested. */
 
 export interface PlanUsage {
-  plan: 'trial' | 'pro';
+  plan: 'trial' | 'pro' | 'expired';
   messages_used: number;
   messages_limit: number | null;
   contacts_used: number;

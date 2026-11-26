@@ -25,6 +25,9 @@ export async function getPlanUsage(workspaceId: string, opts: { fresh?: boolean 
 export async function assertCanSend(workspaceId: string, count = 1): Promise<void> {
   const usage = await getPlanUsage(workspaceId, { fresh: true });
   const remaining = remainingMessages(usage);
+  if (usage.plan === 'expired') {
+    throw new HttpError(402, 'PLAN_EXPIRED', 'Your plan has expired, so you can no longer send messages. Renew your Pro plan to continue.');
+  }
   if (remaining !== null && count > remaining) {
     throw new HttpError(402, 'PLAN_LIMIT_MESSAGES', limitMessage(usage));
   }

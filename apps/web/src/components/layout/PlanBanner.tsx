@@ -21,6 +21,17 @@ export function PlanBanner() {
   const { workspaceId } = useWorkspace()
   const { usage, isTrial } = usePlanUsage()
   const [, bump] = useState(0)
+  if (usage?.plan === 'expired') {
+    return (
+      <div role="alert" className="flex items-center gap-2 border-b bg-destructive/10 px-3 py-2 text-sm sm:px-4">
+        <AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden />
+        <p className="min-w-0 flex-1 text-foreground">Your plan has expired, so you can no longer send messages. Renew your Pro plan to continue.</p>
+        <Button asChild size="sm" variant="outline" className="h-8 shrink-0">
+          <Link to={PLAN_PATH}>Renew plan</Link>
+        </Button>
+      </div>
+    )
+  }
   if (!usage || !isTrial) return null
 
   const msgTone = meterTone(usage.messages_used, usage.messages_limit)
