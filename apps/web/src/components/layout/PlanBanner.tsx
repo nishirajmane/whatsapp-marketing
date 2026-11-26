@@ -27,7 +27,7 @@ export function PlanBanner() {
         <AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden />
         <p className="min-w-0 flex-1 text-foreground">Your plan has expired, so you can no longer send messages. Renew your Pro plan to continue.</p>
         <Button asChild size="sm" variant="outline" className="h-8 shrink-0">
-          <Link to={PLAN_PATH}>Renew plan</Link>
+          <Link to="/checkout">Renew plan</Link>
         </Button>
       </div>
     )
