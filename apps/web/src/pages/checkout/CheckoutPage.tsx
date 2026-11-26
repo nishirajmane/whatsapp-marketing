@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label'
 import { formatINR, formatUSD, PRO_PRICE_USD, proPriceInINR, USD_TO_INR_RATE } from '@/lib/pricing'
 
 /** Dummy QR image. Image lives at apps/web/public/media/dummy-qr.jpg. */
-const QR_SRC = '/media/dummy-qr.png'
+const QR_SRC = '/media/dummy-qr.jpg'
 
 type Method = 'card' | 'qr'
 type Receipt = { number: string; date: string; amountLabel: string; method: Method }
